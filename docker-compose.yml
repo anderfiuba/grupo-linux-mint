@@ -13,7 +13,7 @@ services:
       - "5432:5432"
 
     volumes:
-      - datos_turnolab:/var/lib/postgresql/data
+      - datos_turnolab:/var/lib/postgresql/
 
 volumes:
   datos_turnolab:
