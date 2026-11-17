@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:18.7
+    container_name: turnolab_db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: turnolab
+      POSTGRES_PASSWORD: turnolab123
+      POSTGRES_DB: turnolab
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - datos_turnolab:/var/lib/postgresql/data
+
+volumes:
+  datos_turnolab:
