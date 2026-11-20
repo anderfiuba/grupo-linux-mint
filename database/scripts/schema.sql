@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS laboratorios (
     id SERIAL PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     edificio VARCHAR(100) NOT NULL,
-    piso INTEGER NOT NULL,
+    aula INTEGER NOT NULL,
     capacidad INTEGER NOT NULL CHECK (capacidad > 0),
     horario_apertura TIME NOT NULL,
     horario_cierre TIME NOT NULL,
@@ -16,7 +16,6 @@ CREATE TABLE IF NOT EXISTS equipamientos (
     tipo VARCHAR(50) NOT NULL,
     marca VARCHAR(100),
     estado VARCHAR(30) NOT NULL,
-    fecha_adquisicion DATE,
     laboratorio_id INTEGER NOT NULL,
     FOREIGN KEY (laboratorio_id)
         REFERENCES laboratorios(id)
