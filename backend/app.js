@@ -58,7 +58,7 @@ app.post("/laboratorios", async (req, res) => {
         const {
             nombre,
             edificio,
-            piso,
+            aula,
             capacidad,
             horario_apertura,
             horario_cierre
@@ -66,12 +66,12 @@ app.post("/laboratorios", async (req, res) => {
 
         const resultado = await pool.query(
             `INSERT INTO laboratorios
-            (nombre, edificio, piso, capacidad,
+            (nombre, edificio, aula, capacidad,
              horario_apertura, horario_cierre)
             VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *`,
             [
-                nombre, edificio, piso, capacidad,
+                nombre, edificio, aula, capacidad,
                 horario_apertura, horario_cierre
             ]
         );
@@ -93,7 +93,7 @@ app.put("/laboratorios/:id", async (req, res) => {
         const {
             nombre,
             edificio,
-            piso,
+            aula,
             capacidad,
             horario_apertura,
             horario_cierre
@@ -103,14 +103,14 @@ app.put("/laboratorios/:id", async (req, res) => {
             `UPDATE laboratorios
              SET nombre = $1,
                  edificio = $2,
-                 piso = $3,
+                 aula = $3,
                  capacidad = $4,
                  horario_apertura = $5,
                  horario_cierre = $6
              WHERE id = $7
              RETURNING *`,
             [
-                nombre, edificio, piso, capacidad,
+                nombre, edificio, aula, capacidad,
                 horario_apertura, horario_cierre, id
             ]
         );
