@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurnoLab - Reservas</title>
+</head>
+<body>
+    
+    <header>
+    <h1>Reservas</h1>
+    </header>
+
+    <main>
+        <section id="formulario-reserva">
+            
+            <form id="form-reserva">
+                <h2>Nueva Reserva</h2>
+                <label for="nombre_solicitante">Nombre completo del solicitante:</label>
+                <input type="text" id="nombre_solicitante" name="nombre" required>
+                <br>
+                <label for="email_solicitante">Email: </label>
+                <input type="email" id="email_solicitante" name="email" required>
+                <br>
+                <label for="fecha_reserva">Fecha de la reserva:</label>
+                <input type="date" id="fecha_reserva" name="fecha" required>
+                <br>
+
+                <label for="hora_inicio">Hora de inicio:</label>
+                <input type="time" id="hora_inicio" name="hora_inicio" required>
+                <br>
+
+                <label for="hora_fin">Hora de finalizacion: </label>
+                <input type="time" id="hora_fin" name="hora_fin" required>
+                <br>
+                <legend>Recurso a reservar</legend>
+                <label for="equipamientos">Equipamiento:</label>
+                <select id="equipamiento" name="equipamiento_id" required>
+                    <option value="">Seleccione un equipamiento</option>
+                </select>
+                
+                <br>
+                <button type="submit" id="confirmar_reserva">Confirmar reserva</button>
+                
+            </form>
+
+        </section>
+        <section id="filtros_reservas">
+            <h2>Filtrar reservas</h2>
+            <label for="filtro_fecha">Fecha:</label>
+            <input type="date" id="filtro_fecha">
+
+            <label for="filtro_equipamiento">Equipamiento:</label>
+            <select id="filtro_equipamiento">
+                <option value="1"></option>
+                <option value="2"></option>
+            <label for ="filtro_estado">Estado:</label>
+            <select id="filtro_estado">
+                <option value="pendiente">Pendiente</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="cancelada">Cancelada</option>
+                </select>
+        </section>
+        <section id="lista_reservas">
+            <h2>Lista de reservas</h2>
+            <table id="tabla_reservas">
+                <thead>
+                    <tr>
+                        <th>Nombre del solicitante</th>
+                        <th>Email</th>
+                        <th>Fecha</th>
+                        <th>Hora de inicio</th>
+                        <th>Hora de finalización</th>
+                        <th>Equipamiento</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                </tbody>
+            </table>
+    </main>
+    
+        
+    </form>
+</body>
+</html>
