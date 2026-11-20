@@ -8,5 +8,5 @@
 cd frontend
 python3 -m http.server
 ```
-para acceder: localhost:8000/pages/
+para acceder: localhost:8000/
 
