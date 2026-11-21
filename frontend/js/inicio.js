@@ -8,31 +8,11 @@ let dia = String(fecha.getDate()).padStart(2, '0');
 let mes = String(fecha.getMonth() + 1).padStart(2, '0')
 let fechaFormateada = `${anio}-${mes}-${dia}`
 
-const rellenarTotales = async () => {
-    const label = document.getElementById('reservas-totales')
-    let data = await fetch(`${URL_BACK}/reservas`)
+const rellenarStat = async (id_label, ruta) => { 
+    const label = document.getElementById(id_label)
+    let data = await fetch(`${URL_BACK}${ruta}`)
     data = await data.json()
     label.textContent = data.length
-}
-
-const rellenarReservas = async () => {
-    const label = document.getElementById('reservas-hoy');
-    let url = `${URL_BACK}/reservas?fecha=${fechaFormateada}`
-
-    let data = await fetch(url)
-    data = await data.json()
-
-    label.textContent = data.length;
-}
-
-const rellenarLabs = async () => {
-    const label = document.getElementById('laboratorios');
-    let url = `${URL_BACK}/laboratorios`
-
-    let data = await fetch(url)
-    data = await data.json()
-
-    label.textContent = data.length; 
 }
 
 const rellenarMantenimiento = async () => {
@@ -54,9 +34,9 @@ const rellenarMantenimiento = async () => {
 }
 
 const rellenarStats = () => {
-    rellenarReservas()
-    rellenarTotales()
-    rellenarLabs()
+    rellenarStat('label-reservas-hoy', `/reservas?fecha=${fechaFormateada}`)
+    rellenarStat('label-reservas-totales', `/reservas`)
+    rellenarStat('label-laboratorios', `/laboratorios`)
     rellenarMantenimiento()
 }
 
