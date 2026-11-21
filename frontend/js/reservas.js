@@ -28,7 +28,7 @@ const reserva = {
     hora_inicio: horaInicio,
     hora_fin: horaFin,
     estado: "pendiente",
-    equipamiento_id: number(equipamiento)
+    equipamiento_id: Number(equipamiento)
   };    
 
 try {
