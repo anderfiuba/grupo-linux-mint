@@ -1,45 +1,68 @@
-/*
-const reservasHoy = document.getElementById('reservas-hoy');
-const reservasTotales = document.getElementById('reservas-totales')
-
-
-const rellenarTotales = async () => {
-    let data = await fetch(`${URL_BACK}/reservas`)
-    data = await data.json()
-    reservasTotales.textContent = data.length
-}
-
-const rellenarReservas = async () => {
-    let fecha = new Date()
-    let anio = fecha.getFullYear()
-    let dia = String(fecha.getDate()).padStart(2, '0');
-    let mes = String(fecha.getMonth() + 1).padStart(2, '0')
-
-    let fechaFormateada = `${anio}-${mes}-${dia}`
-    let url = `${URL_BACK}/reservas?fecha=${fechaFormateada}`
-
-    let data = await fetch(url)
-    data = await data.json()
-
-    reservasHoy.textContent = data.length;
-}
-
-const rellenarStats = () => {
-    rellenarReservas()
-    rellenarTotales()
-}
-
-rellenarStats()
-*/
 const URL_BACK = 'http://localhost:3000'
+
 
 
 let fecha = new Date()
 let anio = fecha.getFullYear()
 let dia = String(fecha.getDate()).padStart(2, '0');
 let mes = String(fecha.getMonth() + 1).padStart(2, '0')
-
 let fechaFormateada = `${anio}-${mes}-${dia}`
+
+const rellenarTotales = async () => {
+    const label = document.getElementById('reservas-totales')
+    let data = await fetch(`${URL_BACK}/reservas`)
+    data = await data.json()
+    label.textContent = data.length
+}
+
+const rellenarReservas = async () => {
+    const label = document.getElementById('reservas-hoy');
+    let url = `${URL_BACK}/reservas?fecha=${fechaFormateada}`
+
+    let data = await fetch(url)
+    data = await data.json()
+
+    label.textContent = data.length;
+}
+
+const rellenarLabs = async () => {
+    const label = document.getElementById('laboratorios');
+    let url = `${URL_BACK}/laboratorios`
+
+    let data = await fetch(url)
+    data = await data.json()
+
+    label.textContent = data.length; 
+}
+
+const rellenarMantenimiento = async () => {
+    const label = document.getElementById('equipos-mantenimiento');
+    let url = `${URL_BACK}/equipamientos`
+
+    let data = await fetch(url)
+    data = await data.json()
+
+    let equiposEnMantenimiento =0;
+    
+    data.forEach((equipo) => {
+        if (equipo.estado == 'mantenimiento') {
+            equiposEnMantenimiento++;
+        }
+    })
+
+    label.textContent = equiposEnMantenimiento; 
+}
+
+const rellenarStats = () => {
+    rellenarReservas()
+    rellenarTotales()
+    rellenarLabs()
+    rellenarMantenimiento()
+}
+
+
+
+
 
 const insertarReserva = (hora, titulo, direccion) =>{
     let reservas = document.querySelector('.reservation-list')
@@ -99,7 +122,8 @@ const rellenarProximasReservas = async () => {
 
     reservas.forEach(async (reserva) => {
         if(reserva.fecha.slice(0, -14) == fechaFormateada) {
-            const horas = String(ahora.getHours()).padStart(2, "0");
+
+            const horas = String(fecha.getHours()).padStart(2, "0");
             if (reserva.hora_inicio > `${horas}:00:00`){
                 let equipo = await obtenerEquipo(reserva.equipamiento_id)
                 insertarReserva(reserva.hora_inicio.slice(0, -3), equipo.nombre, reserva.nombre_solicitante)
@@ -109,6 +133,7 @@ const rellenarProximasReservas = async () => {
 }
 
 rellenarProximasReservas()
+rellenarStats()
 
 
 
