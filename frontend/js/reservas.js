@@ -17,6 +17,19 @@ formulario.addEventListener("submit", async function (event) {
 const nombreSoli = document.getElementById("nombre_solicitante").value;
 const emailSoli = document.getElementById("email_solicitante").value;
 const fechaReserva = document.getElementById("fecha_reserva").value;
+const fechaIngresada = new Date(fechaReserva);
+if (isNaN(fechaIngresada.getTime())) {
+    alert("La fecha ingresada no es válida");
+    return;
+}
+const hoy = new Date();
+fechaIngresada.setHours(0, 0, 0, 0);
+hoy.setHours(0, 0, 0, 0);
+   
+if (fechaIngresada.getTime() < hoy.getTime()) {
+        alert("No podés reservar para una fecha anterior a hoy");
+        return;
+    }
 const horaInicio = document.getElementById("hora_inicio").value;
 const horaFin = document.getElementById("hora_fin").value;
 const equipamiento = document.getElementById("equipamiento").value;
