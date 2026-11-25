@@ -2,11 +2,16 @@
 import express from "express";
 import cors from "cors";
 import pool from "./pool.js";
+import equipamientosRouter from "./routes/equipamientos.js";
+import reservasRouter from "./routes/reservas.js";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/equipamientos", equipamientosRouter);
+app.use("/reservas", reservasRouter);
 
 app.get("/laboratorios", async (req, res) => {
     try {
@@ -21,10 +26,6 @@ app.get("/laboratorios", async (req, res) => {
             error: "Error al obtener laboratorios"
         });
     }
-});
-
-app.listen(3000, () => {
-    console.log("Servidor funcionando en puerto 3000");
 });
 
 
@@ -156,4 +157,25 @@ app.delete("/laboratorios/:id", async (req, res) => {
         });
     }
 });
+
+// Si el cuerpo no es un JSON válido, responder 400 en JSON en vez de una página de error.
+app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({
+            error: "Datos inválidos",
+            detalles: ["El cuerpo de la solicitud no es un JSON válido"]
+        });
+    }
+    console.error(error);
+    res.status(500).json({ error: "Error interno del servidor" });
+});
+
+// En los tests importamos app sin levantar el servidor.
+if (process.env.NODE_ENV !== "test") {
+    app.listen(3000, () => {
+        console.log("Servidor funcionando en puerto 3000");
+    });
+}
+
+export default app;
 
