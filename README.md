@@ -8,5 +8,85 @@
 cd frontend
 python3 -m http.server
 ```
-para acceder: localhost:8000/pages/
+para acceder: localhost:8000/
+
+### Backend
+
+Requisitos: Docker y Node.js.
+
+```bash
+docker compose up -d   # levanta PostgreSQL y carga schema.sql + seeds.sql
+cd backend
+npm start              # API en http://localhost:3000
+```
+
+> Los scripts de `database/scripts` solo se ejecutan la primera vez que se crea el volumen.
+> Para recrear la base desde cero: `docker compose down -v` y de nuevo `docker compose up -d`.
+
+#### Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/laboratorios` | Lista laboratorios |
+| GET | `/equipamientos` | Lista equipamientos (filtro opcional `?laboratorio_id=1`) |
+| GET | `/equipamientos/:id` | Un equipamiento |
+| POST | `/equipamientos` | Crea un equipamiento |
+| PUT | `/equipamientos/:id` | Modifica un equipamiento |
+| DELETE | `/equipamientos/:id` | Elimina un equipamiento (si no tiene reservas) |
+| GET | `/reservas` | Lista reservas (filtros opcionales `?equipamiento_id=1&fecha=2026-11-23`) |
+| GET | `/reservas/:id` | Una reserva |
+| POST | `/reservas` | Crea una reserva |
+| PUT | `/reservas/:id` | Modifica una reserva |
+| DELETE | `/reservas/:id` | Elimina una reserva |
+
+Ejemplo de equipamiento (`marca` es opcional; `estado`: `disponible` o `mantenimiento`):
+
+```json
+{
+  "nombre": "Proyector A",
+  "tipo": "Proyector",
+  "marca": "Epson",
+  "estado": "disponible",
+  "laboratorio_id": 1
+}
+```
+
+Ejemplo de reserva (`estado` es opcional: `pendiente` por defecto, `confirmada` o `cancelada`):
+
+```json
+{
+  "nombre_solicitante": "Ana Pérez",
+  "email": "ana@example.com",
+  "fecha": "2026-11-23",
+  "hora_inicio": "09:00",
+  "hora_fin": "11:00",
+  "equipamiento_id": 1
+}
+```
+
+Reglas de las reservas: el equipamiento tiene que existir y no estar en mantenimiento,
+el horario tiene que estar dentro del horario del laboratorio y no puede superponerse
+con otra reserva no cancelada del mismo equipamiento en la misma fecha.
+Las reservas canceladas no ocupan el equipo.
+
+#### Códigos de respuesta
+
+| Código | Cuándo |
+|---|---|
+| 200 | Consulta, modificación o borrado correcto |
+| 201 | Creación correcta |
+| 400 | Datos o id inválidos, laboratorio/equipamiento inexistente, horario fuera del laboratorio. Responde `{ "error": "...", "detalles": [...] }` |
+| 404 | El equipamiento o la reserva no existe |
+| 409 | Reserva superpuesta, equipamiento en mantenimiento, o equipamiento con reservas al intentar borrarlo |
+| 500 | Error inesperado del servidor |
+
+#### Tests
+
+Los tests usan el runner nativo de Node (`node:test`) y simulan la base de datos,
+así que no hace falta tener Docker levantado:
+
+```bash
+cd backend
+npm test
+```
 
