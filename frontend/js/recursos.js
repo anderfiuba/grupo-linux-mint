@@ -2,6 +2,7 @@ const URL = 'http://localhost:3000'
 
 const tabla_recursos = document.querySelector('.resource-grid')
 const recursos_encontrados = document.getElementById('encontrados')
+const busqueda = document.getElementById('busqueda') 
 
 const insertarRecurso = (nombre, direccion, capacidad) => {
     tabla_recursos.innerHTML += `
@@ -29,11 +30,10 @@ const insertarRecurso = (nombre, direccion, capacidad) => {
     `
 }
 
-const rellenarRecursos = async () =>{
-    let data = await fetch(`${URL}/laboratorios`)
-    data = await data.json()
+const rellenarTabla = (data) =>{
 
     recursos_encontrados.textContent = data.length
+    tabla_recursos.innerHTML = ''
 
     data.forEach((recurso) => {
         let direccion = `${recurso.edificio} - ${recurso.aula}`
@@ -41,4 +41,41 @@ const rellenarRecursos = async () =>{
     })
 }
 
+const buscarRecursos = async (nombre) => {
+    let data = await fetch(`${URL}/laboratorios`)    
+    data = await data.json()
+
+    resultado = []
+
+    data.forEach((recurso) => {
+        if(recurso.nombre.toLowerCase().includes(nombre)) {
+            resultado.push(recurso)
+        }
+    })
+
+    return resultado
+}
+
+const rellenarRecursos = async () => {
+    let data = await fetch(`${URL}/laboratorios`)
+    data = await data.json()
+
+    rellenarTabla(data)
+}
+
+busqueda.addEventListener('keydown', async(e) => {
+    if (e.key == 'Enter') {
+        let data = await buscarRecursos(busqueda.value.toLowerCase())
+        rellenarTabla(data)
+    }
+})
+
 rellenarRecursos()
+
+
+
+
+
+
+
+
