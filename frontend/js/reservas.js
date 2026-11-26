@@ -12,48 +12,87 @@ const filtroEstado = document.getElementById("filtro_estado");
 
 let reservas = [];
 
+
 formulario.addEventListener("submit", async function (event) {
-  event.preventDefault();
-const nombreSoli = document.getElementById("nombre_solicitante").value;
-const emailSoli = document.getElementById("email_solicitante").value;
-const fechaReserva = document.getElementById("fecha_reserva").value;
-const horaInicio = document.getElementById("hora_inicio").value;
-const horaFin = document.getElementById("hora_fin").value;
-const equipamiento = document.getElementById("equipamiento").value;
+    event.preventDefault();
 
-const reserva = {
-    nombre_solicitante : nombreSoli,
-    email: emailSoli,
-    fecha: fechaReserva,
-    hora_inicio: horaInicio,
-    hora_fin: horaFin,
-    estado: "pendiente",
-    equipamiento_id: Number(equipamiento)
-  };    
+    const nombreSoli = document.getElementById("nombre_solicitante").value;
+    const emailSoli = document.getElementById("email_solicitante").value;
+    const fechaReserva = document.getElementById("fecha_reserva").value;
+    const horaInicio = document.getElementById("hora_inicio").value;
+    const horaFin = document.getElementById("hora_fin").value;
+    const equipamiento = document.getElementById("equipamiento").value;
 
-try {
-    const respuesta = await fetch(URL_API, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(reserva)
-    });
+    const hoy = new Date();
 
-    const datos = await respuesta.json();
+    const fechaActual =
+        `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}-${String(hoy.getDate()).padStart(2, "0")}`;
 
-    if (!respuesta.ok) {
-        throw new Error(datos.error || "No se pudo crear la reserva");
+    const horaActual =
+        `${String(hoy.getHours()).padStart(2, "0")}:${String(hoy.getMinutes()).padStart(2, "0")}`;
+
+    
+    if (!fechaReserva) {
+        alert("Tenés que ingresar una fecha");
+        return;
     }
 
-    formulario.reset();
-    await cargarReservas();
+    if (fechaReserva < fechaActual) {
+        alert("No podés reservar para una fecha anterior a hoy");
+        return;
+    }
 
-} catch (error) {
-    console.error("Error al crear reserva:", error);
-    alert(error.message);
-}
+    
+    if (fechaReserva === fechaActual && horaInicio < horaActual) {
+        alert("No podés reservar para un horario que ya pasó");
+        return;
+    }
+
+
+    if (horaInicio < "08:00" || horaInicio >= "22:00") {
+        alert("El horario de inicio debe estar entre las 08:00 y las 22:00");
+        return;
+    }
+
+    if (horaFin <= "08:00" || horaFin > "22:00") {
+        alert("El horario de finalización debe estar entre las 08:00 y las 22:00");
+        return;
+    }
+
+    const reserva = {
+        nombre_solicitante: nombreSoli,
+        email: emailSoli,
+        fecha: fechaReserva,
+        hora_inicio: horaInicio,
+        hora_fin: horaFin,
+        estado: "pendiente",
+        equipamiento_id: Number(equipamiento)
+    };
+
+    try {
+        const respuesta = await fetch(URL_API, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(reserva)
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+            throw new Error(datos.error || "No se pudo crear la reserva");
+        }
+
+        formulario.reset();
+        await cargarReservas();
+
+    } catch (error) {
+        console.error("Error al crear reserva:", error);
+        alert(error.message);
+    }
 });
+
 
 function mostrarReservas() {
     tablaReservas.innerHTML = "";
