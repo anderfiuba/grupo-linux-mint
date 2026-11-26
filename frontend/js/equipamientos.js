@@ -100,7 +100,7 @@ const buscarFiltros = async (nombre, tipo, estado) =>  {
                 coincideNombreId = true;
             }
         }
-        else if(equipo.id === Number(condicion)){
+        else if(equipo.id === Number(nombre)){
             coincideNombreId = true
         }
 
