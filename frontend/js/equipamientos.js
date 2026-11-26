@@ -1,13 +1,14 @@
 const URL = 'http://localhost:3000'
 
 const tablaEquipos = document.getElementById('tabla-equipos')
+const busqueda = document.getElementById('busqueda')
 
 const rellenarStat = (id_label, value) => { 
     const label = document.getElementById(id_label)
     label.textContent = value
 }
 
-const llenarStats = async () => {
+const llenarStatsEquipos = async () => {
     let data = await fetch(`${URL}/equipamientos`)
     data = await data.json()
 
@@ -16,7 +17,7 @@ const llenarStats = async () => {
     tablaEquipos.innerHTML = ''
 
     data.forEach((equipo) => {
-        insertarEquipo(equipo.nombre, equipo.id, equipo.estado)
+        insertarEquipo(equipo)
         if(equipo.estado !== 'mantenimiento'){
             operativos++;
         }
@@ -25,7 +26,7 @@ const llenarStats = async () => {
     rellenarStat('label-stats-operativos', operativos)
 }
 
-const insertarEquipo = (nombre, id, estado) =>{
+const insertarEquipo = (equipo) =>{
     tablaEquipos.innerHTML += `
                 <tr>
                   <td>
@@ -41,18 +42,51 @@ const insertarEquipo = (nombre, id, estado) =>{
                           <path d="M2 21h20M8 17l-1 4M16 17l1 4" />
                         </svg>
                       </div>
-                      <strong>${nombre}</strong>
+                      <strong>${equipo.nombre}</strong>
                     </div>
                   </td>
-                  <td>${id}</td>
+                  <td>${equipo.id}</td>
+                  <td>${equipo.tipo}</td>
                   <td>
                   <span 
-                  class="status ${estado == 'mantenimiento' ? 'cancelled':'confirmed'}">
-                  ${estado}</span>
+                  class="status ${equipo.estado == 'mantenimiento' ? 'cancelled':'confirmed'}">
+                  ${equipo.estado}</span>
                   </td>
                   <td><a class="action-link" href="#">Editar</a></td>
                 </tr>
     `
 }
 
-llenarStats()
+const buscarEquipos = async (condicion) =>{
+    let data = await fetch(`${URL}/equipamientos`)
+    data = await data.json()
+
+    tablaEquipos.innerHTML = ''
+    data.forEach((equipo) => {
+        if(isNaN(condicion) || !condicion){ //no es un numero
+            if(equipo.nombre.toLowerCase().includes(condicion.toLowerCase())){
+                insertarEquipo(equipo)
+            }
+        }
+        else {
+            if(equipo.id === Number(condicion)){
+                insertarEquipo(equipo)
+            }
+        }
+    })
+}
+
+busqueda.addEventListener('keydown', (e) => {
+    if(e.key == 'Enter'){
+       buscarEquipos(busqueda.value) 
+    }
+})
+
+llenarStatsEquipos()
+
+
+
+
+
+
+

@@ -217,20 +217,25 @@
               <path d="m20 20-4-4" /></svg
             ><input
               type="search"
+              id='busqueda'
               placeholder="Buscar por nombre o código..."
               aria-label="Buscar equipamiento"
           /></label>
           <select class="filter-select" aria-label="Filtrar por categoría">
             <option>Todas las categorías</option>
+            <!--
             <option>Informática</option>
             <option>Audiovisual</option>
             <option>Laboratorio</option>
+            -->
           </select>
           <select class="filter-select" aria-label="Filtrar por estado">
             <option>Todos los estados</option>
+            <!--
             <option>Operativo</option>
             <option>En uso</option>
             <option>Mantenimiento</option>
+            -->
           </select>
         </div>
         <section class="card table-card">
@@ -249,11 +254,13 @@
                 <tr>
                   <th>Equipo</th>
                   <th>Código</th>
+                  <th>Tipo</th>
                   <th>Estado</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
               <tbody id='tabla-equipos'>
+                  <!--
                 <tr>
                   <td>
                     <div class="table-item">
@@ -374,6 +381,7 @@
           <div class="table-footer">
             <span>Mostrando 5 de 36 equipos</span><span>Página 1 de 8</span>
           </div>
+          -->
         </section>
       </main>
       <footer class="footer">
