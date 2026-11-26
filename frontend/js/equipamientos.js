@@ -2,6 +2,11 @@ const URL = 'http://localhost:3000'
 
 const tablaEquipos = document.getElementById('tabla-equipos')
 const busqueda = document.getElementById('busqueda')
+const botonBusqueda = document.getElementById('boton-busqueda')
+const filtroTipo = document.getElementById('filtro-tipo')
+const filtroEstado = document.getElementById('filtro-estado')
+
+let data;
 
 const rellenarStat = (id_label, value) => { 
     const label = document.getElementById(id_label)
@@ -9,7 +14,7 @@ const rellenarStat = (id_label, value) => {
 }
 
 const llenarStatsEquipos = async () => {
-    let data = await fetch(`${URL}/equipamientos`)
+    data = await fetch(`${URL}/equipamientos`)
     data = await data.json()
 
     let operativos = 0;
@@ -56,11 +61,8 @@ const insertarEquipo = (equipo) =>{
                 </tr>
     `
 }
-
-const buscarEquipos = async (condicion) =>{
-    let data = await fetch(`${URL}/equipamientos`)
-    data = await data.json()
-
+/*
+const buscarNombreCodigo = async (condicion) =>{
     tablaEquipos.innerHTML = ''
     data.forEach((equipo) => {
         if(isNaN(condicion) || !condicion){ //no es un numero
@@ -68,18 +70,44 @@ const buscarEquipos = async (condicion) =>{
                 insertarEquipo(equipo)
             }
         }
-        else {
-            if(equipo.id === Number(condicion)){
-                insertarEquipo(equipo)
-            }
+        else if(equipo.id === Number(condicion)){
+            insertarEquipo(equipo)
         }
     })
 }
+*/
 
+const buscarFiltros = async (nombre, tipo, estado) =>  {
+    tablaEquipos.innerHTML = ''
+    data.forEach((equipo) => {
+        let coincideNombreId = false
+        const coincideTipo = equipo.tipo == tipo || tipo == 'todos'
+        const coincideEstado = equipo.estado == estado || estado == 'todos'
+
+        if(isNaN(nombre) || !nombre){ //no es un numero
+            if(equipo.nombre.toLowerCase().includes(nombre.toLowerCase())){
+                coincideNombreId = true;
+            }
+        }
+        else if(equipo.id === Number(condicion)){
+            coincideNombreId = true
+        }
+
+        if(coincideTipo && coincideEstado && coincideNombreId){
+            insertarEquipo(equipo)
+        }
+    })
+}
+/*
 busqueda.addEventListener('keydown', (e) => {
     if(e.key == 'Enter'){
-       buscarEquipos(busqueda.value) 
+       buscarNombreCodigo(busqueda.value) 
     }
+})
+*/
+
+botonBusqueda.addEventListener('click', ()=>{
+    buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
 })
 
 llenarStatsEquipos()

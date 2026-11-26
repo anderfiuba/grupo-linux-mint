@@ -221,22 +221,30 @@
               placeholder="Buscar por nombre o código..."
               aria-label="Buscar equipamiento"
           /></label>
-          <select class="filter-select" aria-label="Filtrar por categoría">
-            <option>Todas las categorías</option>
-            <!--
+          <select class="filter-select" aria-label="Filtrar por categoría"
+              id='filtro-tipo'>
+            <option value='todos'>Todas las categorías</option>
             <option>Informática</option>
             <option>Audiovisual</option>
             <option>Laboratorio</option>
-            -->
           </select>
-          <select class="filter-select" aria-label="Filtrar por estado">
-            <option>Todos los estados</option>
-            <!--
-            <option>Operativo</option>
-            <option>En uso</option>
-            <option>Mantenimiento</option>
-            -->
+          <select class="filter-select" aria-label="Filtrar por estado" 
+              id='filtro-estado'>
+            <option value='todos'>Todos los estados</option>
+            <option value='disponible'>Disponible</option>
+            <option value='mantenimiento'>Mantenimiento</option>
           </select>
+          <button class="btn" type="button" id='boton-busqueda'>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35" /></svg
+            >Buscar
+          </button>
         </div>
         <section class="card table-card">
           <div class="card-header">
