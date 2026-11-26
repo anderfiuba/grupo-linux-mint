@@ -13,10 +13,11 @@ const rellenarStat = (id_label, value) => {
     label.textContent = value
 }
 
-const llenarStatsEquipos = async () => {
+const llenarStatsEquiposFiltros = async () => {
     data = await fetch(`${URL}/equipamientos`)
     data = await data.json()
 
+    let tipos = []
     let operativos = 0;
 
     tablaEquipos.innerHTML = ''
@@ -25,6 +26,10 @@ const llenarStatsEquipos = async () => {
         insertarEquipo(equipo)
         if(equipo.estado !== 'mantenimiento'){
             operativos++;
+        }
+        if(!tipos.includes(equipo.tipo)){
+            tipos.push(equipo.tipo)
+            agregarFiltroTipos(equipo.tipo)
         }
     })
     rellenarStat('label-stats-totales', data.length)
@@ -77,6 +82,12 @@ const buscarNombreCodigo = async (condicion) =>{
 }
 */
 
+const agregarFiltroTipos = (tipo) => {
+    const option = new Option(tipo, tipo) 
+
+    filtroTipo.appendChild(option)
+}
+
 const buscarFiltros = async (nombre, tipo, estado) =>  {
     tablaEquipos.innerHTML = ''
     data.forEach((equipo) => {
@@ -110,7 +121,7 @@ botonBusqueda.addEventListener('click', ()=>{
     buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
 })
 
-llenarStatsEquipos()
+llenarStatsEquiposFiltros()
 
 
 
