@@ -117,7 +117,7 @@
               equipos.
             </p>
           </div>
-          <button class="btn" type="button">
+          <button class="btn" type="button" id='btn-agregar-equipo'>
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -192,22 +192,15 @@
                 <select id="estado" name="estado" required>
                     <option value="">Seleccionar estado</option>
                     <option value="disponible">Disponible</option>
-                    <option value="en_uso">En uso</option>
                     <option value="mantenimiento">Mantenimiento</option>
                 </select>
             </div>
 
             <div class="equipment-field">
-                <label for="laboratorio_id">Laboratorio ID</label>
-                <input
-                    type="number"
-                    id="laboratorio_id"
-                    name="laboratorio_id"
-                    placeholder="Ej: 1"
-                    min="1"
-                    step="1"
-                    required
-                >
+                <label for="laboratorio_id">Laboratorio</label>
+                <select id='laboratorio_id' required>
+                    <option value=''>Seleccionar laboratorio</option>
+                </select>
             </div>
 
         </div>
