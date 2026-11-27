@@ -1,4 +1,5 @@
 const URL_API = "http://localhost:3000/reservas";
+const URL_EQUIPAMIENTOS = "http://localhost:3000/equipamientos";
 
 const formulario = document.getElementById("form-reserva");
 
@@ -12,6 +13,37 @@ const filtroEstado = document.getElementById("filtro_estado");
 
 let reservas = [];
 
+async function cargarEquipamientos() {
+    try {
+        const respuesta = await fetch(URL_EQUIPAMIENTOS);
+
+        if (!respuesta.ok) {
+            throw new Error("Error al obtener los equipamientos");
+        }
+
+        const equipamientos = await respuesta.json();
+
+        const selectorFormulario = document.getElementById("equipamiento");
+
+        const selectorFiltro = document.getElementById("filtro_equipamiento");
+
+        equipamientos.forEach(function(equipamiento) {
+            const opcionFormulario = document.createElement("option");
+            opcionFormulario.value = equipamiento.id;
+            opcionFormulario.textContent = equipamiento.nombre;
+            selectorFormulario.appendChild(opcionFormulario);
+
+            const opcionFiltro = document.createElement("option");
+            opcionFiltro.value = equipamiento.id;
+            opcionFiltro.textContent = equipamiento.nombre;
+            selectorFiltro.appendChild(opcionFiltro);
+        });
+
+    } catch (error) {
+        console.error("Error al cargar equipamientos:", error);
+        alert(error.message);
+    }
+}
 
 formulario.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -94,10 +126,10 @@ formulario.addEventListener("submit", async function (event) {
 });
 
 
-function mostrarReservas() {
+function mostrarReservas(listaReservas) {
     tablaReservas.innerHTML = "";
 
-    reservas.forEach(function(reserva){
+    listaReservas.forEach(function(reserva){
     const fila = document.createElement("tr");
       
     fila.innerHTML = `
@@ -112,6 +144,32 @@ function mostrarReservas() {
     tablaReservas.appendChild(fila);
     });
 }
+function filtrarReservas() {
+    const fechaSeleccionada = filtroFecha.value;
+    const equipamientoSeleccionado = filtroEquipamiento.value;
+    const estadoSeleccionado = filtroEstado.value;
+
+    const reservasFiltradas = reservas.filter(function(reserva) {
+
+        const coincideFecha =
+            !fechaSeleccionada || reserva.fecha.slice(0, 10) === fechaSeleccionada;
+
+        const coincideEquipamiento =
+            !equipamientoSeleccionado ||
+            String(reserva.equipamiento_id) === equipamientoSeleccionado;
+
+        const coincideEstado =
+            !estadoSeleccionado || reserva.estado === estadoSeleccionado;
+
+        return coincideFecha && coincideEquipamiento && coincideEstado;
+    });
+
+    mostrarReservas(reservasFiltradas);
+}
+
+filtroFecha.addEventListener("change", filtrarReservas);
+filtroEquipamiento.addEventListener("change", filtrarReservas);
+filtroEstado.addEventListener("change", filtrarReservas);
 
 async function cargarReservas() {
     try {
@@ -125,10 +183,11 @@ async function cargarReservas() {
         reservas.length = 0;
         reservas.push(...datos);
 
-        mostrarReservas();
+        filtrarReservas();
         
     } catch (error) {
         console.error("Error:", error);
     }
 }
+cargarEquipamientos();
 cargarReservas();
