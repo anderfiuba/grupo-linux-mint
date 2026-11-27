@@ -69,7 +69,7 @@ const insertarEquipo = (equipo) =>{
                   class="status ${equipo.estado == 'mantenimiento' ? 'cancelled':'confirmed'}">
                   ${equipo.estado}</span>
                   </td>
-                  <td><a class="action-link" href="#">Editar</a></td>
+                  <td><a class="action-link" href="detalle-equipamiento.html?id=${equipo.id}">Editar</a></td>
                 </tr>
     `
 }
