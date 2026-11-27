@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurnoLab | Detalle del equipamiento</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <header class="topbar">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">TL</span>
+        <span class="brand-name">turno<span>lab</span></span>
+      </a>
+
+      <nav class="main-nav">
+        <a class="nav-link" href="../index.html">Inicio</a>
+        <a class="nav-link" href="recursos.html">Laboratorios</a>
+        <a class="nav-link" href="calendario.html">Calendario</a>
+        <a class="nav-link" href="reservas.html">Reservas</a>
+        <a class="nav-link active" href="equipamientos.html">Equipamientos</a>
+      </nav>
+
+      <div class="user-area">
+        <div class="user-copy">
+          <strong>Panel de gestión</strong>
+          <span>Facultad</span>
+        </div>
+        <div class="avatar">AD</div>
+      </div>
+    </header>
+
+    <main>
+
+      <!-- Encabezado -->
+      <section class="page-heading detail-heading">
+        <div>
+          <p class="eyebrow">Inventario / Detalle</p>
+          <h1>Detalle del equipamiento</h1>
+          <p class="page-description">
+            Información y características del equipo registrado.
+          </p>
+        </div>
+
+        <a class="btn secondary" href="equipamientos.html">
+          Volver al inventario
+        </a>
+      </section>
+
+      <!-- Información principal -->
+      <section class="card equipment-detail">
+
+        <div class="detail-header">
+          <div class="resource-illustration">
+            <svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </svg>
+          </div>
+
+          <div class="detail-title">
+            <p class="detail-code">Código: NB-012</p>
+            <h2 id="nombre-equipo">Notebook Lenovo ThinkPad</h2>
+            <span class="status confirmed" id="estado-equipo">
+              Disponible
+            </span>
+          </div>
+
+          <a href="#" class="btn" id="btn-editar">
+            Editar equipo
+          </a>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-section">
+          <h3>Información general</h3>
+
+          <div class="detail-grid">
+
+            <div class="detail-field">
+              <span>Nombre del equipo</span>
+              <strong>Notebook Lenovo ThinkPad</strong>
+            </div>
+
+            <div class="detail-field">
+              <span>Tipo</span>
+              <strong>Notebook</strong>
+            </div>
+
+            <div class="detail-field">
+              <span>Marca</span>
+              <strong>Lenovo</strong>
+            </div>
+
+            <div class="detail-field">
+              <span>Estado</span>
+              <strong>Disponible</strong>
+            </div>
+
+            <div class="detail-field">
+              <span>Laboratorio ID</span>
+              <strong>2</strong>
+            </div>
+
+            <div class="detail-field">
+              <span>Ubicación</span>
+              <strong>Laboratorio B-204</strong>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-section">
+          <h3>Información adicional</h3>
+          <p class="detail-description">
+            Este espacio puede utilizarse para mostrar observaciones,
+            características técnicas o información de mantenimiento
+            del equipamiento.
+          </p>
+        </div>
+
+        <div class="detail-actions">
+          <a href="equipamientos.html" class="btn secondary">
+            Volver
+          </a>
+
+          <a href="#" class="btn" id="btn-editar-inferior">
+            Editar equipamiento
+          </a>
+        </div>
+
+      </section>
+
+    </main>
+
+    <footer class="footer">
+      <strong>TurnoLab</strong> · Gestión de recursos universitarios · 2026
+    </footer>
+
+    <script src='../js/detalle-equipamiento.js'></script>
+
+  </div>
+</body>
+</html>
