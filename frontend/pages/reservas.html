@@ -90,8 +90,6 @@
                 <label for="equipamiento">Equipamiento:</label>
                 <select id="equipamiento" name="equipamiento_id" required>
                     <option value="">Seleccione un equipamiento</option>
-                    <option value="1">Equipamiento 1</option>
-                    <option value="2">Equipamiento 2</option>
                 </select>
                 
                 <button type="submit" id="confirmar_reserva">Confirmar reserva</button>
@@ -101,15 +99,18 @@
         </section>
         <section id="filtros_reservas">
             <h2>Filtrar reservas</h2>
+            
             <label for="filtro_fecha">Fecha:</label>
             <input type="date" id="filtro_fecha">
 
             <label for="filtro_equipamiento">Equipamiento:</label>
             <select id="filtro_equipamiento">
-                <option value="">Equipamiento 1</option>
+                <option value="">Todos</option>
             </select>
+            
             <label for ="filtro_estado">Estado:</label>
             <select id="filtro_estado">
+                <option value="">Todos</option>
                 <option value="pendiente">Pendiente</option>
                 <option value="confirmada">Confirmada</option>
                 <option value="cancelada">Cancelada</option>
