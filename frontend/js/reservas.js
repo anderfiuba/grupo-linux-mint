@@ -1,4 +1,5 @@
 const URL_API = "http://localhost:3000/reservas";
+const URL_EQUIPAMIENTOS = "http://localhost:3000/equipamientos";
 
 const formulario = document.getElementById("form-reserva");
 
@@ -12,6 +13,37 @@ const filtroEstado = document.getElementById("filtro_estado");
 
 let reservas = [];
 
+async function cargarEquipamientos() {
+    try {
+        const respuesta = await fetch(URL_EQUIPAMIENTOS);
+
+        if (!respuesta.ok) {
+            throw new Error("Error al obtener los equipamientos");
+        }
+
+        const equipamientos = await respuesta.json();
+
+        const selectorFormulario = document.getElementById("equipamiento");
+
+        const selectorFiltro = document.getElementById("filtro_equipamiento");
+
+        equipamientos.forEach(function(equipamiento) {
+            const opcionFormulario = document.createElement("option");
+            opcionFormulario.value = equipamiento.id;
+            opcionFormulario.textContent = equipamiento.nombre;
+            selectorFormulario.appendChild(opcionFormulario);
+
+            const opcionFiltro = document.createElement("option");
+            opcionFiltro.value = equipamiento.id;
+            opcionFiltro.textContent = equipamiento.nombre;
+            selectorFiltro.appendChild(opcionFiltro);
+        });
+
+    } catch (error) {
+        console.error("Error al cargar equipamientos:", error);
+        alert(error.message);
+    }
+}
 
 formulario.addEventListener("submit", async function (event) {
     event.preventDefault();
@@ -157,4 +189,5 @@ async function cargarReservas() {
         console.error("Error:", error);
     }
 }
+cargarEquipamientos();
 cargarReservas();
