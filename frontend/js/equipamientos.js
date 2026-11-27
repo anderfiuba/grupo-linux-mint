@@ -124,6 +124,15 @@ busqueda.addEventListener('keydown', (e) => {
 })
 */
 
+const mostrarLoader = () => {
+    const loader = document.getElementById('loader')
+    loader.showModal()
+}
+const ocultarLoader = () => {
+    const loader = document.getElementById('loader')
+    loader.close()
+}
+
 botonBusqueda.addEventListener('click', ()=>{
     buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
 })
@@ -142,6 +151,21 @@ const llenarOptionsLaboratorio = async() => {
 
 llenarOptionsLaboratorio()
 
+const crearEquipo = async (equipo) => {
+    mostrarLoader()
+    let datos = await fetch(`${URL}/equipamientos`, {
+        method: 'POST',
+        headers:{
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(equipo)
+    })
+
+    datos = await datos.json()
+
+    insertarEquipo(datos)
+    ocultarLoader()
+}
 
 function mostrarFormulario() {
     formulario.hidden = false;
@@ -171,6 +195,7 @@ formDatos.addEventListener("submit", (event) => {
         laboratorio_id: Number(formDatos.laboratorio_id.value)
     };
 
+    crearEquipo(equipo)
     // Acá conectaremos el POST a tu API.
 
 });
