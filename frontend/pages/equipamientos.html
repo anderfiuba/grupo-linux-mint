@@ -239,7 +239,7 @@
             </div>
             <div>
               <div class="stat-label">Equipos registrados</div>
-              <div class="stat-value">36</div>
+              <div class="stat-value" id='label-stats-totales'>0</div>
               <div class="stat-note">Inventario total</div>
             </div>
           </article>
@@ -256,9 +256,10 @@
             </div>
             <div>
               <div class="stat-label">Operativos</div>
-              <div class="stat-value">28</div>
+              <div class="stat-value" id='label-stats-operativos'>0</div>
               <div class="stat-note">Listos para reservar</div>
             </div>
+            <!--
           </article>
           <article class="card stat-card">
             <div class="stat-icon orange">
@@ -274,7 +275,7 @@
             </div>
             <div>
               <div class="stat-label">En uso</div>
-              <div class="stat-value">6</div>
+              <div class="stat-value" id='label-stats-usados'>0</div>
               <div class="stat-note">Actualmente reservados</div>
             </div>
           </article>
@@ -292,10 +293,11 @@
             </div>
             <div>
               <div class="stat-label">En mantenimiento</div>
-              <div class="stat-value">2</div>
+              <div class="stat-value" id='label-stats-mantenimiento'>0</div>
               <div class="stat-note">Fuera de servicio</div>
             </div>
           </article>
+            -->
         </section>
         <div class="toolbar">
           <label class="search-field"
@@ -310,21 +312,31 @@
               <path d="m20 20-4-4" /></svg
             ><input
               type="search"
+              id='busqueda'
               placeholder="Buscar por nombre o código..."
               aria-label="Buscar equipamiento"
           /></label>
-          <select class="filter-select" aria-label="Filtrar por categoría">
-            <option>Todas las categorías</option>
-            <option>Informática</option>
-            <option>Audiovisual</option>
-            <option>Laboratorio</option>
+          <select class="filter-select" aria-label="Filtrar por categoría"
+              id='filtro-tipo'>
+            <option value='todos'>Todas las categorías</option>
           </select>
-          <select class="filter-select" aria-label="Filtrar por estado">
-            <option>Todos los estados</option>
-            <option>Operativo</option>
-            <option>En uso</option>
-            <option>Mantenimiento</option>
+          <select class="filter-select" aria-label="Filtrar por estado" 
+              id='filtro-estado'>
+            <option value='todos'>Todos los estados</option>
+            <option value='disponible'>Disponible</option>
+            <option value='mantenimiento'>Mantenimiento</option>
           </select>
+          <button class="btn" type="button" id='boton-busqueda'>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+            >
+              <path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35" /></svg
+            >Buscar
+          </button>
         </div>
         <section class="card table-card">
           <div class="card-header">
@@ -342,13 +354,13 @@
                 <tr>
                   <th>Equipo</th>
                   <th>Código</th>
-                  <th>Ubicación</th>
+                  <th>Tipo</th>
                   <th>Estado</th>
-                  <th>Último control</th>
                   <th>Acciones</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id='tabla-equipos'>
+                  <!--
                 <tr>
                   <td>
                     <div class="table-item">
@@ -369,7 +381,6 @@
                   <td>NB-012</td>
                   <td>Biblioteca central</td>
                   <td><span class="status confirmed">Operativo</span></td>
-                  <td>12/11/2026</td>
                   <td><a class="action-link" href="#">Editar</a></td>
                 </tr>
                 <tr>
@@ -470,11 +481,13 @@
           <div class="table-footer">
             <span>Mostrando 5 de 36 equipos</span><span>Página 1 de 8</span>
           </div>
+          -->
         </section>
       </main>
       <footer class="footer">
         <strong>TurnoLab</strong> · Gestión de recursos universitarios · 2026
       </footer>
     </div>
+    <script src='../js/equipamientos.js'></script>
   </body>
 </html>
