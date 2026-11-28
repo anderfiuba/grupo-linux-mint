@@ -138,8 +138,8 @@ function mostrarReservas(listaReservas) {
         <td>${reserva.nombre_solicitante}</td>
         <td>${reserva.email}</td>
         <td>${fechaFormateada}</td>
-        <td>${reserva.hora_inicio}</td>
-        <td>${reserva.hora_fin}</td>
+        <td>${reserva.hora_inicio.slice(0,5)}</td>
+        <td>${reserva.hora_fin.slice(0,5)}</td>
         <td>${reserva.equipamiento_id}</td>
         <td>${reserva.estado}</td>
     `;
