@@ -131,13 +131,15 @@ function mostrarReservas(listaReservas) {
 
     listaReservas.forEach(function(reserva){
     const fila = document.createElement("tr");
-      
+    const fechaFormateada = new Date(reserva.fecha).toLocaleDateString("es-AR", {
+    timeZone: "UTC"
+});
     fila.innerHTML = `
         <td>${reserva.nombre_solicitante}</td>
         <td>${reserva.email}</td>
-        <td>${reserva.fecha}</td>
-        <td>${reserva.hora_inicio}</td>
-        <td>${reserva.hora_fin}</td>
+        <td>${fechaFormateada}</td>
+        <td>${reserva.hora_inicio.slice(0,5)}</td>
+        <td>${reserva.hora_fin.slice(0,5)}</td>
         <td>${reserva.equipamiento_id}</td>
         <td>${reserva.estado}</td>
     `;
