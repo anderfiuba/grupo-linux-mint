@@ -437,6 +437,15 @@ td strong { color: var(--ink); font-size: 12px; }
   border-top: 1px solid var(--line);
 }
 
+.danger {
+    background: var(--red);
+    color: var(--red-soft);
+}
+
+.danger:hover {
+    background: var(--red);
+}
+
 @media (max-width: 600px) {
   .equipment-detail {
     padding: 20px;
