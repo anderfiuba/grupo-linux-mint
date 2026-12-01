@@ -1,5 +1,12 @@
 const URL = 'http://localhost:3000'
 
+const btnAgregar = document.getElementById("btn-agregar-equipo");
+const btnCerrar = document.getElementById("btn-cerrar-formulario");
+const btnCancelar = document.getElementById("btn-cancelar-equipo");
+
+const formulario = document.getElementById("form-equipo");
+const formDatos = document.getElementById("form-agregar-equipo");
+
 const tablaEquipos = document.getElementById('tabla-equipos')
 const busqueda = document.getElementById('busqueda')
 const botonBusqueda = document.getElementById('boton-busqueda')
@@ -117,13 +124,81 @@ busqueda.addEventListener('keydown', (e) => {
 })
 */
 
+const mostrarLoader = () => {
+    const loader = document.getElementById('loader')
+    loader.showModal()
+}
+const ocultarLoader = () => {
+    const loader = document.getElementById('loader')
+    loader.close()
+}
+
 botonBusqueda.addEventListener('click', ()=>{
     buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
 })
 
 llenarStatsEquiposFiltros()
 
+const llenarOptionsLaboratorio = async() => {
+    let laboratorios = await fetch(`${URL}/laboratorios`)
+    laboratorios = await laboratorios.json()
 
+    laboratorios.forEach((lab) => {
+        let option = new Option(lab.nombre, lab.id)
+        laboratorio_id.appendChild(option)
+    })
+}
+
+llenarOptionsLaboratorio()
+
+const crearEquipo = async (equipo) => {
+    mostrarLoader()
+    let datos = await fetch(`${URL}/equipamientos`, {
+        method: 'POST',
+        headers:{
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(equipo)
+    })
+
+    datos = await datos.json()
+
+    insertarEquipo(datos)
+    ocultarLoader()
+}
+
+function mostrarFormulario() {
+    formulario.hidden = false;
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function ocultarFormulario() {
+    formulario.hidden = true;
+    formDatos.reset();
+}
+
+btnAgregar.addEventListener("click", mostrarFormulario);
+btnCerrar.addEventListener("click", ocultarFormulario);
+btnCancelar.addEventListener("click", ocultarFormulario);
+
+formDatos.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const equipo = {
+        nombre: formDatos.nombre.value.trim(),
+        tipo: formDatos.tipo.value,
+        marca: formDatos.marca.value.trim(),
+        estado: formDatos.estado.value,
+        laboratorio_id: Number(formDatos.laboratorio_id.value)
+    };
+
+    crearEquipo(equipo)
+    // Acá conectaremos el POST a tu API.
+
+});
 
 
 

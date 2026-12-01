@@ -11,6 +11,9 @@
     <link rel="stylesheet" href="../css/styles.css" />
   </head>
   <body>
+      <dialog class='card' id='loader'>
+      <h2>Agregando...</h2>
+      </dialog>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="../index.html"
@@ -117,7 +120,7 @@
               equipos.
             </p>
           </div>
-          <button class="btn" type="button">
+          <button class="btn" type="button" id='btn-agregar-equipo'>
             <svg
               viewBox="0 0 24 24"
               fill="none"
@@ -129,6 +132,94 @@
             >Agregar equipo
           </button>
         </section>
+        <!-- FORMULARIO PARA AGREGAR EQUIPOS -->
+<section class="card equipment-form-card" id="form-equipo" hidden>
+
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Nuevo equipamiento</h2>
+            <p class="card-subtitle">
+                Completá los datos del equipo que querés registrar.
+            </p>
+        </div>
+
+        <button type="button" class="close-form" id="btn-cerrar-formulario">
+            &times;
+        </button>
+    </div>
+
+    <form id="form-agregar-equipo">
+
+        <div class="equipment-form-grid">
+
+            <div class="equipment-field full">
+                <label for="nombre">Nombre del equipo</label>
+                <input
+                    type="text"
+                    id="nombre"
+                    name="nombre"
+                    placeholder="Ej: Notebook Lenovo ThinkPad"
+                    maxlength="100"
+                    required
+                >
+            </div>
+
+            <div class="equipment-field">
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo" required>
+                    <option value="">Seleccionar tipo</option>
+                    <option value="computadora">Computadora</option>
+                    <option value="notebook">Notebook</option>
+                    <option value="proyector">Proyector</option>
+                    <option value="monitor">Monitor</option>
+                    <option value="periferico">Periférico</option>
+                    <option value="audio">Audio</option>
+                    <option value="otro">Otro</option>
+                </select>
+            </div>
+
+            <div class="equipment-field">
+                <label for="marca">Marca</label>
+                <input
+                    type="text"
+                    id="marca"
+                    name="marca"
+                    placeholder="Ej: Lenovo, Dell, Epson"
+                    maxlength="60"
+                    required
+                >
+            </div>
+
+            <div class="equipment-field">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" required>
+                    <option value="">Seleccionar estado</option>
+                    <option value="disponible">Disponible</option>
+                    <option value="mantenimiento">Mantenimiento</option>
+                </select>
+            </div>
+
+            <div class="equipment-field">
+                <label for="laboratorio_id">Laboratorio</label>
+                <select id='laboratorio_id' required>
+                    <option value=''>Seleccionar laboratorio</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="equipment-form-actions">
+            <button type="button" class="btn secondary" id="btn-cancelar-equipo">
+                Cancelar
+            </button>
+
+            <button type="submit" class="btn">
+                Guardar equipo
+            </button>
+        </div>
+
+    </form>
+</section>
         <section class="stats-grid" aria-label="Resumen del inventario">
           <article class="card stat-card">
             <div class="stat-icon blue">
