@@ -120,6 +120,24 @@ describe("validarEquipamiento", () => {
     });
 });
 
+describe("Largo máximo de los textos", () => {
+    const email = (largo) => `${"a".repeat(largo - 7)}@ex.com`;
+    const casos = [
+        ["nombre", 100, validarEquipamiento, equipamientoValido],
+        ["tipo", 50, validarEquipamiento, equipamientoValido],
+        ["marca", 100, validarEquipamiento, equipamientoValido],
+        ["nombre_solicitante", 100, validarReserva, reservaValida],
+        ["email", 150, validarReserva, reservaValida]
+    ];
+    for (const [campo, maximo, validar, valido] of casos) {
+        it(`${campo} acepta ${maximo} caracteres y rechaza ${maximo + 1}`, () => {
+            const texto = (largo) => (campo === "email" ? email(largo) : "x".repeat(largo));
+            assert.deepEqual(validar({ ...valido, [campo]: texto(maximo) }), []);
+            assert.equal(validar({ ...valido, [campo]: texto(maximo + 1) }).length, 1);
+        });
+    }
+});
+
 describe("validarReserva", () => {
     it("no devuelve errores con datos válidos", () => {
         assert.deepEqual(validarReserva(reservaValida), []);

@@ -232,6 +232,42 @@ describe("Capacidad del laboratorio", () => {
     });
 });
 
+describe("Casos límite de equipamientos", () => {
+    it("PUT pasa un equipo a mantenimiento", async (t) => {
+        const consultas = simularBase(t, (sql, params) => {
+            if (sql.includes("FROM laboratorios")) return [{ id: 1, capacidad: 30, ocupados: 3 }];
+            if (sql.includes("UPDATE")) return [{ id: params[5], estado: params[3] }];
+        });
+        const { status, datos } = await pedir(`${url}/equipamientos/3`, "PUT", {
+            ...nuevo,
+            estado: "mantenimiento"
+        });
+        assert.equal(status, 200);
+        assert.equal(datos.estado, "mantenimiento");
+        assert.equal(consultas.at(-1).params[3], "mantenimiento");
+    });
+
+    for (const cuerpo of [undefined, {}, [], "null", '"texto"']) {
+        it(`POST responde 400 con el cuerpo ${JSON.stringify(cuerpo)}`, async (t) => {
+            const consultas = simularBase(t, () => []);
+            const { status } = await pedir(`${url}/equipamientos`, "POST", cuerpo);
+            assert.equal(status, 400);
+            assert.equal(consultas.length, 0);
+        });
+    }
+
+    for (const id of ["abc", "-1", "0", "1.5", "2147483648"]) {
+        it(`GET, PUT y DELETE responden 400 con el id ${id}`, async (t) => {
+            const consultas = simularBase(t, () => []);
+            for (const [metodo, cuerpo] of [["GET"], ["PUT", nuevo], ["DELETE"]]) {
+                const { status } = await pedir(`${url}/equipamientos/${id}`, metodo, cuerpo);
+                assert.equal(status, 400, metodo);
+            }
+            assert.equal(consultas.length, 0);
+        });
+    }
+});
+
 describe("DELETE /equipamientos/:id", () => {
     it("elimina el equipamiento", async (t) => {
         simularBase(t, (sql) => {
