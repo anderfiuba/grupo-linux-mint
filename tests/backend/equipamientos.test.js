@@ -82,7 +82,7 @@ describe("GET /equipamientos/:id", () => {
 describe("POST /equipamientos", () => {
     it("crea el equipamiento y responde 201", async (t) => {
         const consultas = simularBase(t, (sql, params) => {
-            if (sql.includes("FROM laboratorios")) return [{ id: 1 }];
+            if (sql.includes("FROM laboratorios")) return [{ id: 1, capacidad: 30, ocupados: 3 }];
             if (sql.includes("INSERT")) return [{ id: 11, ...nuevo }];
         });
         const { status, datos } = await pedir(`${url}/equipamientos`, "POST", nuevo);
@@ -94,7 +94,7 @@ describe("POST /equipamientos", () => {
     it("guarda marca null si no se envía", async (t) => {
         const { marca, ...sinMarca } = nuevo;
         const consultas = simularBase(t, (sql) => {
-            if (sql.includes("FROM laboratorios")) return [{ id: 1 }];
+            if (sql.includes("FROM laboratorios")) return [{ id: 1, capacidad: 30, ocupados: 3 }];
             if (sql.includes("INSERT")) return [{ id: 12 }];
         });
         const { status } = await pedir(`${url}/equipamientos`, "POST", sinMarca);
@@ -136,7 +136,7 @@ describe("POST /equipamientos", () => {
 describe("PUT /equipamientos/:id", () => {
     it("modifica el equipamiento", async (t) => {
         const consultas = simularBase(t, (sql) => {
-            if (sql.includes("FROM laboratorios")) return [{ id: 1 }];
+            if (sql.includes("FROM laboratorios")) return [{ id: 1, capacidad: 30, ocupados: 3 }];
             if (sql.includes("UPDATE")) return [{ id: 3, ...nuevo, estado: "mantenimiento" }];
         });
         const { status, datos } = await pedir(`${url}/equipamientos/3`, "PUT", {
@@ -150,7 +150,7 @@ describe("PUT /equipamientos/:id", () => {
 
     it("responde 404 si no existe", async (t) => {
         simularBase(t, (sql) => {
-            if (sql.includes("FROM laboratorios")) return [{ id: 1 }];
+            if (sql.includes("FROM laboratorios")) return [{ id: 1, capacidad: 30, ocupados: 3 }];
             return [];
         });
         const { status } = await pedir(`${url}/equipamientos/99`, "PUT", nuevo);
@@ -174,6 +174,61 @@ describe("PUT /equipamientos/:id", () => {
         simularBase(t, () => []);
         const { status } = await pedir(`${url}/equipamientos/3`, "PUT", nuevo);
         assert.equal(status, 400);
+    });
+});
+
+describe("Capacidad del laboratorio", () => {
+    // Base simulada: un laboratorio con `ocupados` de 5 lugares y un equipo que hoy está en `labActual`.
+    function baseCapacidad({ ocupados, labActual = 1 }) {
+        return (sql, params) => {
+            if (sql.includes("FROM laboratorios")) return [{ id: params[0], capacidad: 5, ocupados }];
+            if (sql.startsWith("SELECT laboratorio_id")) {
+                return labActual === null ? [] : [{ laboratorio_id: labActual }];
+            }
+            if (sql.includes("INSERT") || sql.includes("UPDATE")) return [{ id: 3, ...nuevo }];
+            return [];
+        };
+    }
+    const escribio = (consultas) => consultas.some((c) => /INSERT|UPDATE/.test(c.sql));
+
+    it("POST permite ocupar el último lugar", async (t) => {
+        simularBase(t, baseCapacidad({ ocupados: 4 }));
+        const { status } = await pedir(`${url}/equipamientos`, "POST", nuevo);
+        assert.equal(status, 201);
+    });
+
+    it("POST responde 409 si el laboratorio está lleno", async (t) => {
+        const consultas = simularBase(t, baseCapacidad({ ocupados: 5 }));
+        const { status, datos } = await pedir(`${url}/equipamientos`, "POST", nuevo);
+        assert.equal(status, 409);
+        assert.match(datos.error, /capacidad/);
+        assert.match(datos.detalles[0], /5/);
+        assert.equal(escribio(consultas), false);
+    });
+
+    it("PUT responde 409 si mueve el equipo a un laboratorio lleno", async (t) => {
+        const consultas = simularBase(t, baseCapacidad({ ocupados: 5, labActual: 2 }));
+        const { status } = await pedir(`${url}/equipamientos/3`, "PUT", nuevo);
+        assert.equal(status, 409);
+        assert.equal(escribio(consultas), false);
+    });
+
+    it("PUT permite mover el equipo si queda lugar", async (t) => {
+        simularBase(t, baseCapacidad({ ocupados: 4, labActual: 2 }));
+        const { status } = await pedir(`${url}/equipamientos/3`, "PUT", nuevo);
+        assert.equal(status, 200);
+    });
+
+    it("PUT permite editar un equipo que ya está en un laboratorio lleno", async (t) => {
+        simularBase(t, baseCapacidad({ ocupados: 5, labActual: 1 }));
+        const { status } = await pedir(`${url}/equipamientos/3`, "PUT", nuevo);
+        assert.equal(status, 200);
+    });
+
+    it("PUT responde 404 si el equipo no existe aunque el laboratorio esté lleno", async (t) => {
+        simularBase(t, baseCapacidad({ ocupados: 5, labActual: null }));
+        const { status } = await pedir(`${url}/equipamientos/99`, "PUT", nuevo);
+        assert.equal(status, 404);
     });
 });
 
