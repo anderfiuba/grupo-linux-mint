@@ -141,6 +141,17 @@ if (!URL_BASE) {
             assert.deepEqual(fuera, []);
         });
 
+        it("los seeds tienen reservas de hoy, futuras y pasadas", async () => {
+            const [cantidad] = await filas(`
+                SELECT COUNT(*) FILTER (WHERE fecha = CURRENT_DATE)::int AS hoy,
+                       COUNT(*) FILTER (WHERE fecha > CURRENT_DATE)::int AS futuras,
+                       COUNT(*) FILTER (WHERE fecha < CURRENT_DATE)::int AS pasadas
+                FROM reservas`);
+            assert.ok(cantidad.hoy > 0);
+            assert.ok(cantidad.futuras > 0);
+            assert.ok(cantidad.pasadas > 0);
+        });
+
         it("los seeds se pueden correr dos veces sin duplicar datos", async () => {
             const contar = `
                 SELECT (SELECT COUNT(*)::int FROM laboratorios) AS laboratorios,
