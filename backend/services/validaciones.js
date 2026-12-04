@@ -24,14 +24,17 @@ function validarTexto(errores, valor, campo, maximo, { opcional = false } = {}) 
     }
 }
 
+// Máximo de una columna INTEGER de PostgreSQL. Con un número mayor, la consulta falla.
+const MAXIMO_ID = 2147483647;
+
 // Acepta números enteros positivos o textos con solo dígitos (como llegan en la URL).
 export function parsearId(valor) {
     if (typeof valor === "number") {
-        return Number.isInteger(valor) && valor > 0 ? valor : null;
+        return Number.isInteger(valor) && valor > 0 && valor <= MAXIMO_ID ? valor : null;
     }
     if (typeof valor === "string" && /^\d+$/.test(valor)) {
         const numero = Number(valor);
-        return numero > 0 && Number.isSafeInteger(numero) ? numero : null;
+        return numero > 0 && numero <= MAXIMO_ID ? numero : null;
     }
     return null;
 }

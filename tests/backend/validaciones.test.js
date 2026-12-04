@@ -39,6 +39,14 @@ describe("parsearId", () => {
     });
 });
 
+describe("parsearId con números muy grandes", () => {
+    it("acepta hasta el máximo de INTEGER y rechaza lo que lo supera", () => {
+        assert.equal(parsearId("2147483647"), 2147483647);
+        assert.equal(parsearId("2147483648"), null);
+        assert.equal(parsearId(2147483648), null);
+    });
+});
+
 describe("esFechaValida", () => {
     it("acepta fechas reales", () => {
         assert.equal(esFechaValida("2026-11-23"), true);
