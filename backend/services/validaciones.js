@@ -55,6 +55,16 @@ export function esFechaValida(valor) {
     );
 }
 
+// Devuelve la fecha en formato YYYY-MM-DD según la hora local del servidor.
+// No usamos toISOString() porque devuelve la fecha en UTC: en Argentina, desde
+// las 21:00 ya daría el día siguiente.
+export function fechaLocal(fecha = new Date()) {
+    const anio = String(fecha.getFullYear()).padStart(4, "0");
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return `${anio}-${mes}-${dia}`;
+}
+
 // Convierte "HH:MM" o "HH:MM:SS" a segundos desde medianoche. Devuelve null si no es válida.
 export function horaEnSegundos(valor) {
     if (typeof valor !== "string") {

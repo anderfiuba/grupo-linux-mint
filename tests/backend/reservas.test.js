@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { iniciarServidor, pedir, simularBase } from "./ayudante.js";
+import { fechaEnDias, iniciarServidor, pedir, simularBase } from "./ayudante.js";
 
 let servidor;
 let url;
@@ -13,10 +13,12 @@ after(() => {
     servidor.close();
 });
 
+const FECHA = fechaEnDias(7);
+
 const nueva = {
     nombre_solicitante: "Ana Pérez",
     email: "ana@example.com",
-    fecha: "2026-11-23",
+    fecha: FECHA,
     hora_inicio: "09:00",
     hora_fin: "11:00",
     equipamiento_id: 1
@@ -31,11 +33,15 @@ const equipoDisponible = {
 };
 
 // Arma una base simulada para las reglas de reservas.
-function baseReservas({ equipo = equipoDisponible, superpuestas = [], existe = true } = {}) {
+function baseReservas({ equipo = equipoDisponible, superpuestas = [], existe = true, anterior = {} } = {}) {
     return (sql, params) => {
         if (sql.includes("FROM equipamientos e")) return equipo ? [equipo] : [];
         if (sql.includes("estado <> 'cancelada'")) return superpuestas;
-        if (sql.startsWith("SELECT id FROM reservas WHERE id")) return existe ? [{ id: params[0] }] : [];
+        if (sql.includes("to_char(fecha")) {
+            return existe
+                ? [{ id: params[0], fecha: FECHA, hora_inicio: "09:00:00", hora_fin: "11:00:00", ...anterior }]
+                : [];
+        }
         if (sql.includes("INSERT")) return [{ id: 50, ...nueva, estado: params[5] }];
         if (sql.includes("UPDATE")) return [{ id: params[7], estado: params[5] }];
         return [];
@@ -105,7 +111,7 @@ describe("POST /reservas", () => {
         assert.equal(datos.estado, "pendiente");
         const insert = consultaDe(consultas, "INSERT");
         assert.deepEqual(insert.params, [
-            "Ana Pérez", "ana@example.com", "2026-11-23", "09:00", "11:00", "pendiente", 1
+            "Ana Pérez", "ana@example.com", FECHA, "09:00", "11:00", "pendiente", 1
         ]);
     });
 
@@ -188,7 +194,7 @@ describe("POST /reservas", () => {
         const consulta = consultaDe(consultas, "estado <> 'cancelada'");
         assert.match(consulta.sql, /hora_inicio < \$4/);
         assert.match(consulta.sql, /hora_fin > \$3/);
-        assert.deepEqual(consulta.params, [1, "2026-11-23", "09:00", "11:00", null]);
+        assert.deepEqual(consulta.params, [1, FECHA, "09:00", "11:00", null]);
     });
 
     it("una reserva cancelada no bloquea ni se bloquea", async (t) => {
@@ -207,6 +213,53 @@ describe("POST /reservas", () => {
         });
         const { status } = await pedir(`${url}/reservas`, "POST", nueva);
         assert.equal(status, 500);
+    });
+});
+
+describe("Reservas en fechas pasadas", () => {
+    const AYER = fechaEnDias(-1);
+
+    it("POST responde 400 si la fecha ya pasó", async (t) => {
+        const consultas = simularBase(t, baseReservas());
+        const { status, datos } = await pedir(`${url}/reservas`, "POST", { ...nueva, fecha: AYER });
+        assert.equal(status, 400);
+        assert.match(datos.error, /fecha pasada/);
+        assert.equal(consultas.length, 0);
+    });
+
+    it("POST acepta una reserva para hoy", async (t) => {
+        simularBase(t, baseReservas());
+        const { status } = await pedir(`${url}/reservas`, "POST", { ...nueva, fecha: fechaEnDias(0) });
+        assert.equal(status, 201);
+    });
+
+    it("PUT responde 400 si mueve la reserva a una fecha pasada", async (t) => {
+        const consultas = simularBase(t, baseReservas());
+        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, fecha: AYER });
+        assert.equal(status, 400);
+        assert.match(datos.error, /fecha pasada/);
+        assert.equal(consultaDe(consultas, "UPDATE"), undefined);
+    });
+
+    it("PUT responde 400 si cambia el horario de una reserva vieja", async (t) => {
+        simularBase(t, baseReservas({ anterior: { fecha: AYER } }));
+        const { status } = await pedir(`${url}/reservas/8`, "PUT", {
+            ...nueva,
+            fecha: AYER,
+            hora_fin: "12:00"
+        });
+        assert.equal(status, 400);
+    });
+
+    it("PUT permite cancelar una reserva vieja sin cambiar fecha ni horario", async (t) => {
+        simularBase(t, baseReservas({ anterior: { fecha: AYER } }));
+        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", {
+            ...nueva,
+            fecha: AYER,
+            estado: "cancelada"
+        });
+        assert.equal(status, 200);
+        assert.equal(datos.estado, "cancelada");
     });
 });
 

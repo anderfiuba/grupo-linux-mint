@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
     esFechaValida,
+    fechaLocal,
     horaEnSegundos,
     parsearId,
     validarEquipamiento,
@@ -48,6 +49,13 @@ describe("esFechaValida", () => {
         for (const valor of ["2026-02-30", "2026-13-01", "23/11/2026", "2026-1-5", 20261123]) {
             assert.equal(esFechaValida(valor), false, `debería rechazar ${valor}`);
         }
+    });
+});
+
+describe("fechaLocal", () => {
+    it("usa el día local aunque sea tarde a la noche", () => {
+        assert.equal(fechaLocal(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+        assert.equal(fechaLocal(new Date(2026, 0, 5, 0, 0)), "2026-01-05");
     });
 });
 
