@@ -1,6 +1,6 @@
 import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { iniciarServidor, pedir, simularBase } from "./ayudante.js";
+import { fechaEnDias, iniciarServidor, pedir, simularBase } from "./ayudante.js";
 
 let servidor;
 let url;
@@ -13,10 +13,12 @@ after(() => {
     servidor.close();
 });
 
+const FECHA = fechaEnDias(7);
+
 const nueva = {
     nombre_solicitante: "Ana Pérez",
     email: "ana@example.com",
-    fecha: "2026-11-23",
+    fecha: FECHA,
     hora_inicio: "09:00",
     hora_fin: "11:00",
     equipamiento_id: 1
@@ -31,11 +33,17 @@ const equipoDisponible = {
 };
 
 // Arma una base simulada para las reglas de reservas.
-function baseReservas({ equipo = equipoDisponible, superpuestas = [], existe = true } = {}) {
+function baseReservas({ equipo = equipoDisponible, superpuestas = [], existe = true, anterior = {} } = {}) {
     return (sql, params) => {
         if (sql.includes("FROM equipamientos e")) return equipo ? [equipo] : [];
-        if (sql.includes("estado <> 'cancelada'")) return superpuestas;
-        if (sql.startsWith("SELECT id FROM reservas WHERE id")) return existe ? [{ id: params[0] }] : [];
+        if (sql.includes("estado <> 'cancelada'")) {
+            return typeof superpuestas === "function" ? superpuestas(params) : superpuestas;
+        }
+        if (sql.includes("to_char(fecha")) {
+            return existe
+                ? [{ id: params[0], fecha: FECHA, hora_inicio: "09:00:00", hora_fin: "11:00:00", ...anterior }]
+                : [];
+        }
         if (sql.includes("INSERT")) return [{ id: 50, ...nueva, estado: params[5] }];
         if (sql.includes("UPDATE")) return [{ id: params[7], estado: params[5] }];
         return [];
@@ -105,7 +113,7 @@ describe("POST /reservas", () => {
         assert.equal(datos.estado, "pendiente");
         const insert = consultaDe(consultas, "INSERT");
         assert.deepEqual(insert.params, [
-            "Ana Pérez", "ana@example.com", "2026-11-23", "09:00", "11:00", "pendiente", 1
+            "Ana Pérez", "ana@example.com", FECHA, "09:00", "11:00", "pendiente", 1
         ]);
     });
 
@@ -188,7 +196,7 @@ describe("POST /reservas", () => {
         const consulta = consultaDe(consultas, "estado <> 'cancelada'");
         assert.match(consulta.sql, /hora_inicio < \$4/);
         assert.match(consulta.sql, /hora_fin > \$3/);
-        assert.deepEqual(consulta.params, [1, "2026-11-23", "09:00", "11:00", null]);
+        assert.deepEqual(consulta.params, [1, FECHA, "09:00", "11:00", null]);
     });
 
     it("una reserva cancelada no bloquea ni se bloquea", async (t) => {
@@ -207,6 +215,53 @@ describe("POST /reservas", () => {
         });
         const { status } = await pedir(`${url}/reservas`, "POST", nueva);
         assert.equal(status, 500);
+    });
+});
+
+describe("Reservas en fechas pasadas", () => {
+    const AYER = fechaEnDias(-1);
+
+    it("POST responde 400 si la fecha ya pasó", async (t) => {
+        const consultas = simularBase(t, baseReservas());
+        const { status, datos } = await pedir(`${url}/reservas`, "POST", { ...nueva, fecha: AYER });
+        assert.equal(status, 400);
+        assert.match(datos.error, /fecha pasada/);
+        assert.equal(consultas.length, 0);
+    });
+
+    it("POST acepta una reserva para hoy", async (t) => {
+        simularBase(t, baseReservas());
+        const { status } = await pedir(`${url}/reservas`, "POST", { ...nueva, fecha: fechaEnDias(0) });
+        assert.equal(status, 201);
+    });
+
+    it("PUT responde 400 si mueve la reserva a una fecha pasada", async (t) => {
+        const consultas = simularBase(t, baseReservas());
+        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, fecha: AYER });
+        assert.equal(status, 400);
+        assert.match(datos.error, /fecha pasada/);
+        assert.equal(consultaDe(consultas, "UPDATE"), undefined);
+    });
+
+    it("PUT responde 400 si cambia el horario de una reserva vieja", async (t) => {
+        simularBase(t, baseReservas({ anterior: { fecha: AYER } }));
+        const { status } = await pedir(`${url}/reservas/8`, "PUT", {
+            ...nueva,
+            fecha: AYER,
+            hora_fin: "12:00"
+        });
+        assert.equal(status, 400);
+    });
+
+    it("PUT permite cancelar una reserva vieja sin cambiar fecha ni horario", async (t) => {
+        simularBase(t, baseReservas({ anterior: { fecha: AYER } }));
+        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", {
+            ...nueva,
+            fecha: AYER,
+            estado: "cancelada"
+        });
+        assert.equal(status, 200);
+        assert.equal(datos.estado, "cancelada");
     });
 });
 
@@ -261,6 +316,66 @@ describe("PUT /reservas/:id", () => {
         const { status } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, estado: "cancelada" });
         assert.equal(status, 200);
     });
+});
+
+describe("Casos límite de reservas", () => {
+    // Otra reserva activa de 11:00 a 13:00. Aplica la misma condición que la consulta real.
+    const otra = { id: 3, hora_inicio: "11:00", hora_fin: "13:00" };
+    const chocaConOtra = ([, , inicio, fin]) =>
+        otra.hora_inicio < fin && otra.hora_fin > inicio ? [otra] : [];
+
+    const horarios = [
+        ["termina justo cuando empieza otra", "09:00", "11:00", 201],
+        ["empieza justo cuando termina otra", "13:00", "14:00", 201],
+        ["se pisa un minuto con el comienzo de otra", "09:00", "11:01", 409],
+        ["está contenida dentro de otra", "11:30", "12:00", 409],
+        ["contiene por completo a otra", "10:00", "14:00", 409],
+        ["tiene el mismo horario que otra", "11:00", "13:00", 409],
+        ["empieza y termina a la misma hora", "09:00", "09:00", 400],
+        ["empieza un minuto antes de la apertura", "07:59", "09:00", 400],
+        ["termina un minuto después del cierre", "19:00", "20:01", 400]
+    ];
+    for (const [caso, hora_inicio, hora_fin, esperado] of horarios) {
+        it(`POST responde ${esperado} si la reserva ${caso}`, async (t) => {
+            simularBase(t, baseReservas({ superpuestas: chocaConOtra }));
+            const { status } = await pedir(`${url}/reservas`, "POST", { ...nueva, hora_inicio, hora_fin });
+            assert.equal(status, esperado);
+        });
+    }
+
+    it("PUT responde 409 al reactivar una cancelada que choca con otra", async (t) => {
+        const consultas = simularBase(t, baseReservas({ superpuestas: [otra] }));
+        const { status } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, estado: "pendiente" });
+        assert.equal(status, 409);
+        assert.equal(consultaDe(consultas, "UPDATE"), undefined);
+    });
+
+    it("POST responde 400 con el 29 de febrero de un año no bisiesto", async (t) => {
+        simularBase(t, baseReservas());
+        const { status, datos } = await pedir(`${url}/reservas`, "POST", { ...nueva, fecha: "2026-02-29" });
+        assert.equal(status, 400);
+        assert.match(datos.detalles[0], /fecha real/);
+    });
+
+    for (const cuerpo of [undefined, {}, [], "null", '"texto"', "5"]) {
+        it(`POST responde 400 con el cuerpo ${JSON.stringify(cuerpo)}`, async (t) => {
+            const consultas = simularBase(t, baseReservas());
+            const { status } = await pedir(`${url}/reservas`, "POST", cuerpo);
+            assert.equal(status, 400);
+            assert.equal(consultas.length, 0);
+        });
+    }
+
+    for (const id of ["abc", "-1", "0", "1.5", "2147483648"]) {
+        it(`GET, PUT y DELETE responden 400 con el id ${id}`, async (t) => {
+            const consultas = simularBase(t, baseReservas());
+            for (const [metodo, cuerpo] of [["GET"], ["PUT", nueva], ["DELETE"]]) {
+                const { status } = await pedir(`${url}/reservas/${id}`, metodo, cuerpo);
+                assert.equal(status, 400, metodo);
+            }
+            assert.equal(consultas.length, 0);
+        });
+    }
 });
 
 describe("DELETE /reservas/:id", () => {

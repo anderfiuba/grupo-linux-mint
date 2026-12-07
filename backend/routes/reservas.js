@@ -2,6 +2,7 @@ import { Router } from "express";
 import pool from "../pool.js";
 import {
     esFechaValida,
+    fechaLocal,
     horaEnSegundos,
     parsearId,
     validarReserva
@@ -14,6 +15,26 @@ function idInvalido(res) {
         error: "Id inválido",
         detalles: ["El id debe ser un entero positivo"]
     });
+}
+
+// Las fechas YYYY-MM-DD se pueden comparar como texto porque van de mayor a menor unidad.
+function esFechaPasada(fecha) {
+    return fecha < fechaLocal();
+}
+
+function fechaPasada(res) {
+    return res.status(400).json({
+        error: "No se puede reservar en una fecha pasada",
+        detalles: ["fecha debe ser hoy o posterior"]
+    });
+}
+
+function cambiaFechaUHorario(anterior, nueva) {
+    return (
+        anterior.fecha !== nueva.fecha ||
+        horaEnSegundos(anterior.hora_inicio) !== horaEnSegundos(nueva.hora_inicio) ||
+        horaEnSegundos(anterior.hora_fin) !== horaEnSegundos(nueva.hora_fin)
+    );
 }
 
 // Revisa las reglas que necesitan la base de datos.
@@ -180,6 +201,10 @@ router.post("/", async (req, res) => {
         }
 
         const reserva = normalizarReserva(datos);
+        if (esFechaPasada(reserva.fecha)) {
+            return fechaPasada(res);
+        }
+
         const problema = await verificarReglas(reserva);
         if (problema) {
             return res.status(problema.status).json(problema.cuerpo);
@@ -221,8 +246,11 @@ router.put("/:id", async (req, res) => {
             return res.status(400).json({ error: "Datos inválidos", detalles: errores });
         }
 
+        // to_char devuelve la fecha como texto, así no depende de la zona horaria.
         const existente = await pool.query(
-            "SELECT id FROM reservas WHERE id = $1",
+            `SELECT id, to_char(fecha, 'YYYY-MM-DD') AS fecha, hora_inicio, hora_fin
+             FROM reservas
+             WHERE id = $1`,
             [id]
         );
         if (existente.rows.length === 0) {
@@ -230,6 +258,13 @@ router.put("/:id", async (req, res) => {
         }
 
         const reserva = normalizarReserva(datos);
+
+        // Si no cambia la fecha ni el horario, se puede editar una reserva vieja
+        // (por ejemplo, para cancelarla).
+        if (cambiaFechaUHorario(existente.rows[0], reserva) && esFechaPasada(reserva.fecha)) {
+            return fechaPasada(res);
+        }
+
         const problema = await verificarReglas(reserva, id);
         if (problema) {
             return res.status(problema.status).json(problema.cuerpo);

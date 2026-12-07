@@ -24,14 +24,17 @@ function validarTexto(errores, valor, campo, maximo, { opcional = false } = {}) 
     }
 }
 
+// Máximo de una columna INTEGER de PostgreSQL. Con un número mayor, la consulta falla.
+const MAXIMO_ID = 2147483647;
+
 // Acepta números enteros positivos o textos con solo dígitos (como llegan en la URL).
 export function parsearId(valor) {
     if (typeof valor === "number") {
-        return Number.isInteger(valor) && valor > 0 ? valor : null;
+        return Number.isInteger(valor) && valor > 0 && valor <= MAXIMO_ID ? valor : null;
     }
     if (typeof valor === "string" && /^\d+$/.test(valor)) {
         const numero = Number(valor);
-        return numero > 0 && Number.isSafeInteger(numero) ? numero : null;
+        return numero > 0 && numero <= MAXIMO_ID ? numero : null;
     }
     return null;
 }
@@ -53,6 +56,16 @@ export function esFechaValida(valor) {
         fecha.getUTCMonth() === mes - 1 &&
         fecha.getUTCDate() === dia
     );
+}
+
+// Devuelve la fecha en formato YYYY-MM-DD según la hora local del servidor.
+// No usamos toISOString() porque devuelve la fecha en UTC: en Argentina, desde
+// las 21:00 ya daría el día siguiente.
+export function fechaLocal(fecha = new Date()) {
+    const anio = String(fecha.getFullYear()).padStart(4, "0");
+    const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+    const dia = String(fecha.getDate()).padStart(2, "0");
+    return `${anio}-${mes}-${dia}`;
 }
 
 // Convierte "HH:MM" o "HH:MM:SS" a segundos desde medianoche. Devuelve null si no es válida.

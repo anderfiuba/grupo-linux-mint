@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
     esFechaValida,
+    fechaLocal,
     horaEnSegundos,
     parsearId,
     validarEquipamiento,
@@ -38,6 +39,14 @@ describe("parsearId", () => {
     });
 });
 
+describe("parsearId con números muy grandes", () => {
+    it("acepta hasta el máximo de INTEGER y rechaza lo que lo supera", () => {
+        assert.equal(parsearId("2147483647"), 2147483647);
+        assert.equal(parsearId("2147483648"), null);
+        assert.equal(parsearId(2147483648), null);
+    });
+});
+
 describe("esFechaValida", () => {
     it("acepta fechas reales", () => {
         assert.equal(esFechaValida("2026-11-23"), true);
@@ -48,6 +57,13 @@ describe("esFechaValida", () => {
         for (const valor of ["2026-02-30", "2026-13-01", "23/11/2026", "2026-1-5", 20261123]) {
             assert.equal(esFechaValida(valor), false, `debería rechazar ${valor}`);
         }
+    });
+});
+
+describe("fechaLocal", () => {
+    it("usa el día local aunque sea tarde a la noche", () => {
+        assert.equal(fechaLocal(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+        assert.equal(fechaLocal(new Date(2026, 0, 5, 0, 0)), "2026-01-05");
     });
 });
 
@@ -102,6 +118,24 @@ describe("validarEquipamiento", () => {
     it("rechaza un cuerpo que no es objeto", () => {
         assert.equal(validarEquipamiento(null).length, 1);
     });
+});
+
+describe("Largo máximo de los textos", () => {
+    const email = (largo) => `${"a".repeat(largo - 7)}@ex.com`;
+    const casos = [
+        ["nombre", 100, validarEquipamiento, equipamientoValido],
+        ["tipo", 50, validarEquipamiento, equipamientoValido],
+        ["marca", 100, validarEquipamiento, equipamientoValido],
+        ["nombre_solicitante", 100, validarReserva, reservaValida],
+        ["email", 150, validarReserva, reservaValida]
+    ];
+    for (const [campo, maximo, validar, valido] of casos) {
+        it(`${campo} acepta ${maximo} caracteres y rechaza ${maximo + 1}`, () => {
+            const texto = (largo) => (campo === "email" ? email(largo) : "x".repeat(largo));
+            assert.deepEqual(validar({ ...valido, [campo]: texto(maximo) }), []);
+            assert.equal(validar({ ...valido, [campo]: texto(maximo + 1) }).length, 1);
+        });
+    }
 });
 
 describe("validarReserva", () => {

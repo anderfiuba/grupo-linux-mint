@@ -11,12 +11,29 @@ function idInvalido(res) {
     });
 }
 
-async function existeLaboratorio(id) {
+// Devuelve el laboratorio con su capacidad y cuántos equipamientos tiene, o undefined si no existe.
+async function buscarLaboratorio(id) {
     const resultado = await pool.query(
-        "SELECT id FROM laboratorios WHERE id = $1",
+        `SELECT l.id, l.capacidad,
+                (SELECT COUNT(*)::int
+                 FROM equipamientos e
+                 WHERE e.laboratorio_id = l.id) AS ocupados
+         FROM laboratorios l
+         WHERE l.id = $1`,
         [id]
     );
-    return resultado.rows.length > 0;
+    return resultado.rows[0];
+}
+
+function estaLleno(laboratorio) {
+    return laboratorio.ocupados >= laboratorio.capacidad;
+}
+
+function laboratorioLleno(res, { ocupados, capacidad }) {
+    return res.status(409).json({
+        error: "El laboratorio ya alcanzó su capacidad de equipamientos",
+        detalles: [`Tiene ${ocupados} equipamientos y su capacidad es ${capacidad}`]
+    });
 }
 
 router.get("/", async (req, res) => {
@@ -81,8 +98,12 @@ router.post("/", async (req, res) => {
         }
 
         const laboratorioId = parsearId(datos.laboratorio_id);
-        if (!(await existeLaboratorio(laboratorioId))) {
+        const laboratorio = await buscarLaboratorio(laboratorioId);
+        if (!laboratorio) {
             return res.status(400).json({ error: "El laboratorio indicado no existe" });
+        }
+        if (estaLleno(laboratorio)) {
+            return laboratorioLleno(res, laboratorio);
         }
 
         const resultado = await pool.query(
@@ -120,8 +141,23 @@ router.put("/:id", async (req, res) => {
         }
 
         const laboratorioId = parsearId(datos.laboratorio_id);
-        if (!(await existeLaboratorio(laboratorioId))) {
+        const laboratorio = await buscarLaboratorio(laboratorioId);
+        if (!laboratorio) {
             return res.status(400).json({ error: "El laboratorio indicado no existe" });
+        }
+
+        // Un laboratorio lleno no recibe equipos nuevos, pero los que ya están se pueden editar.
+        if (estaLleno(laboratorio)) {
+            const actual = await pool.query(
+                "SELECT laboratorio_id FROM equipamientos WHERE id = $1",
+                [id]
+            );
+            if (actual.rows.length === 0) {
+                return res.status(404).json({ error: "Equipamiento no encontrado" });
+            }
+            if (actual.rows[0].laboratorio_id !== laboratorioId) {
+                return laboratorioLleno(res, laboratorio);
+            }
         }
 
         const resultado = await pool.query(

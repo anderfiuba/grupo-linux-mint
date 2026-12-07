@@ -22,6 +22,10 @@ npm start              # API en http://localhost:3000
 
 > Los scripts de `database/scripts` solo se ejecutan la primera vez que se crea el volumen.
 > Para recrear la base desde cero: `docker compose down -v` y de nuevo `docker compose up -d`.
+> **Esto borra todos los datos de la base.**
+
+Las reservas de ejemplo de `seeds.sql` usan fechas relativas al día en que se carga la base
+(hoy, mañana, los próximos días y una pasada). Para actualizarlas, hay que recrear la base.
 
 #### Endpoints
 
@@ -69,15 +73,21 @@ el horario tiene que estar dentro del horario del laboratorio y no puede superpo
 con otra reserva no cancelada del mismo equipamiento en la misma fecha.
 Las reservas canceladas no ocupan el equipo.
 
+No se puede crear una reserva en una fecha anterior a hoy, ni cambiar la fecha o el horario de una
+reserva si queda en una fecha pasada. Una reserva vieja sí se puede cancelar.
+
+Regla de los equipamientos: un laboratorio no puede tener más equipamientos que su `capacidad`.
+Se revisa al crear un equipamiento y al moverlo a otro laboratorio.
+
 #### Códigos de respuesta
 
 | Código | Cuándo |
 |---|---|
 | 200 | Consulta, modificación o borrado correcto |
 | 201 | Creación correcta |
-| 400 | Datos o id inválidos, laboratorio/equipamiento inexistente, horario fuera del laboratorio. Responde `{ "error": "...", "detalles": [...] }` |
+| 400 | Datos o id inválidos, laboratorio/equipamiento inexistente, horario fuera del laboratorio, reserva en una fecha pasada. Responde `{ "error": "...", "detalles": [...] }` |
 | 404 | El equipamiento o la reserva no existe |
-| 409 | Reserva superpuesta, equipamiento en mantenimiento, o equipamiento con reservas al intentar borrarlo |
+| 409 | Reserva superpuesta, equipamiento en mantenimiento, laboratorio con la capacidad completa, o equipamiento con reservas al intentar borrarlo |
 | 500 | Error inesperado del servidor |
 
 #### Tests
@@ -88,5 +98,26 @@ así que no hace falta tener Docker levantado:
 ```bash
 cd backend
 npm test
+```
+
+Los tests de integridad (claves foráneas, restricciones `CHECK` y datos de ejemplo) necesitan un
+PostgreSQL real. Solo corren si existe la variable `TEST_DATABASE_URL`; si no, se saltean.
+Trabajan en un esquema aparte y deshacen todo al final, así que no modifican los datos.
+
+En Linux:
+
+```bash
+docker compose up -d
+cd backend
+TEST_DATABASE_URL=postgres://turnolab:turnolab123@localhost:5432/turnolab npm run test:db
+```
+
+En Windows (PowerShell):
+
+```powershell
+docker compose up -d
+cd backend
+$env:TEST_DATABASE_URL = "postgres://turnolab:turnolab123@localhost:5432/turnolab"
+npm run test:db
 ```
 

@@ -5,6 +5,8 @@ process.env.NODE_ENV = "test";
 const { default: app } = await import("../../backend/app.js");
 const { default: pool } = await import("../../backend/pool.js");
 
+const { fechaLocal } = await import("../../backend/services/validaciones.js");
+
 export { app, pool };
 
 // Levanta la app en un puerto libre que elige el sistema (puerto 0).
@@ -28,6 +30,14 @@ export function simularBase(t, responder) {
         return { rows: filas ?? [] };
     });
     return consultas;
+}
+
+// Fecha YYYY-MM-DD a `dias` días de hoy (negativo = pasado), para que los tests no venzan.
+export function fechaEnDias(dias) {
+    const fecha = new Date();
+    fecha.setHours(12, 0, 0, 0);
+    fecha.setDate(fecha.getDate() + dias);
+    return fechaLocal(fecha);
 }
 
 export async function pedir(url, metodo = "GET", cuerpo) {
