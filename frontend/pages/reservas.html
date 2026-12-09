@@ -72,7 +72,7 @@
         <section id="formulario-reserva">
             
             <form id="form-reserva">
-                <h2>Nueva Reserva</h2>
+                <h2 id="titulo-formulario">Nueva Reserva</h2>
                 <label for="nombre_solicitante">Nombre completo del solicitante:</label>
                 <input type="text" id="nombre_solicitante" name="nombre" required>
         
@@ -93,7 +93,7 @@
                 </select>
                 
                 <button type="submit" id="confirmar_reserva">Confirmar reserva</button>
-                
+                <button type="button" id="cancelar_edicion" hidden>Cancelar edición</button>
             </form>
 
         </section>
@@ -128,6 +128,7 @@
                         <th>Hora de finalización</th>
                         <th>Equipamiento</th>
                         <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
