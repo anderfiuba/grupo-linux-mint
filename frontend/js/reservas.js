@@ -13,6 +13,23 @@ const filtroEstado = document.getElementById("filtro_estado");
 
 let reservas = [];
 
+let equipamientos = [];
+
+let reservaEnEdicion = null;
+const tituloFormulario = document.getElementById("titulo-formulario");
+const botonConfirmar = document.getElementById("confirmar_reserva");
+const botonCancelar = document.getElementById("cancelar_edicion");
+
+function cancelarEdicion() {
+    reservaEnEdicion = null;
+    formulario.reset();
+
+    tituloFormulario.textContent = "Nueva Reserva";
+    botonConfirmar.textContent = "Confirmar reserva";
+    botonCancelar.hidden = true;
+}
+botonCancelar.addEventListener("click", cancelarEdicion);
+
 async function cargarEquipamientos() {
     try {
         const respuesta = await fetch(URL_EQUIPAMIENTOS);
@@ -21,7 +38,7 @@ async function cargarEquipamientos() {
             throw new Error("Error al obtener los equipamientos");
         }
 
-        const equipamientos = await respuesta.json();
+        equipamientos = await respuesta.json();
 
         const selectorFormulario = document.getElementById("equipamiento");
 
@@ -43,6 +60,13 @@ async function cargarEquipamientos() {
         console.error("Error al cargar equipamientos:", error);
         alert(error.message);
     }
+}
+function obtenerNombreEquipamiento(id) {
+    const equipamiento = equipamientos.find(function (item) {
+        return item.id === Number(id);
+    });
+
+    return equipamiento ? equipamiento.nombre : `ID ${id}`;
 }
 
 formulario.addEventListener("submit", async function (event) {
@@ -97,13 +121,16 @@ formulario.addEventListener("submit", async function (event) {
         fecha: fechaReserva,
         hora_inicio: horaInicio,
         hora_fin: horaFin,
-        estado: "pendiente",
+        estado: reservaEnEdicion ? reservaEnEdicion.estado : "pendiente",
         equipamiento_id: Number(equipamiento)
     };
 
     try {
-        const respuesta = await fetch(URL_API, {
-            method: "POST",
+        const esEdicion = reservaEnEdicion !== null;
+
+        const url = esEdicion ? `${URL_API}/${reservaEnEdicion.id}`: URL_API;
+        const respuesta = await fetch(url, {
+        method: esEdicion ? "PUT" : "POST",
             headers: {
                 "Content-Type": "application/json"
             },
@@ -115,8 +142,9 @@ formulario.addEventListener("submit", async function (event) {
         if (!respuesta.ok) {
             throw new Error(datos.error || "No se pudo crear la reserva");
         }
-
-        formulario.reset();
+        alert(esEdicion ? "Reserva modificada correctamente" : "Reserva creada correctamente");
+        
+        cancelarEdicion();
         await cargarReservas();
 
     } catch (error) {
@@ -134,14 +162,37 @@ function mostrarReservas(listaReservas) {
     const fechaFormateada = new Date(reserva.fecha).toLocaleDateString("es-AR", {
     timeZone: "UTC"
 });
+function editarReserva(id) {
+    const reserva = reservas.find(function (item) {
+        return item.id === id;
+    });
+
+    if (!reserva) {
+        alert("No se encontró la reserva");
+        return;
+    }
+    reservaEnEdicion = reserva;
+    document.getElementById("nombre_solicitante").value = reserva.nombre_solicitante;
+    document.getElementById("email_solicitante").value = reserva.email;
+    document.getElementById("fecha_reserva").value = reserva.fecha.slice(0, 10);
+    document.getElementById("hora_inicio").value = reserva.hora_inicio.slice(0,5);
+    document.getElementById("hora_fin").value = reserva.hora_fin.slice(0,5);
+    document.getElementById("equipamiento").value = reserva.equipamiento_id;
+    tituloFormulario.textContent = "Editar reserva";
+    botonConfirmar.textContent = "Guardar cambios";
+    botonCancelar.hidden = false;
+    formulario.scrollIntoView({ behavior: "smooth" });
+}
+window.editarReserva = editarReserva;
     fila.innerHTML = `
         <td>${reserva.nombre_solicitante}</td>
         <td>${reserva.email}</td>
         <td>${fechaFormateada}</td>
         <td>${reserva.hora_inicio.slice(0,5)}</td>
         <td>${reserva.hora_fin.slice(0,5)}</td>
-        <td>${reserva.equipamiento_id}</td>
+        <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
         <td>${reserva.estado}</td>
+        <td><button onclick="editarReserva(${reserva.id})">Editar</button></td>
     `;
     tablaReservas.appendChild(fila);
     });
