@@ -12,13 +12,13 @@ const filtroEquipamiento = document.getElementById("filtro_equipamiento");
 const filtroEstado = document.getElementById("filtro_estado");
 
 let reservas = [];
-
 let equipamientos = [];
-
 let reservaEnEdicion = null;
 const tituloFormulario = document.getElementById("titulo-formulario");
 const botonConfirmar = document.getElementById("confirmar_reserva");
 const botonCancelar = document.getElementById("cancelar_edicion");
+const notificacion = document.getElementById("notificacion");
+let temporizadorNotificacion;
 
 function cancelarEdicion() {
     reservaEnEdicion = null;
@@ -27,6 +27,21 @@ function cancelarEdicion() {
     tituloFormulario.textContent = "Nueva Reserva";
     botonConfirmar.textContent = "Confirmar reserva";
     botonCancelar.hidden = true;
+}
+function mostrarNotificacion(mensaje, tipo) {
+    clearTimeout(temporizadorNotificacion);
+
+    notificacion.textContent = mensaje;
+    notificacion.className = `notificacion ${tipo}`;
+    notificacion.hidden = false;
+    temporizadorNotificacion = setTimeout(function () {
+        ocultarNotificacion();
+    }, 5000);
+}
+function ocultarNotificacion() {
+    notificacion.hidden = true;
+    notificacion.textContent = "";
+    notificacion.className = "notificacion";
 }
 botonCancelar.addEventListener("click", cancelarEdicion);
 
@@ -58,7 +73,7 @@ async function cargarEquipamientos() {
 
     } catch (error) {
         console.error("Error al cargar equipamientos:", error);
-        alert(error.message);
+        mostrarNotificacion(error.message, "error");
     }
 }
 function obtenerNombreEquipamiento(id) {
@@ -87,31 +102,31 @@ formulario.addEventListener("submit", async function (event) {
     const horaActual =
         `${String(hoy.getHours()).padStart(2, "0")}:${String(hoy.getMinutes()).padStart(2, "0")}`;
 
-    
+
     if (!fechaReserva) {
-        alert("Tenés que ingresar una fecha");
+        mostrarNotificacion("Tenés que ingresar una fecha", "advertencia");
         return;
     }
 
     if (fechaReserva < fechaActual) {
-        alert("No podés reservar para una fecha anterior a hoy");
+        mostrarNotificacion("No podés reservar para una fecha anterior a hoy", "advertencia");
         return;
     }
 
-    
+
     if (fechaReserva === fechaActual && horaInicio < horaActual) {
-        alert("No podés reservar para un horario que ya pasó");
+        mostrarNotificacion("No podes reservar fuera de horario", "advertencia");
         return;
     }
 
 
     if (horaInicio < "08:00" || horaInicio >= "22:00") {
-        alert("El horario de inicio debe estar entre las 08:00 y las 22:00");
+        mostrarNotificacion("El horario de inicio debe estar entre las 08:00 y las 22:00", "advertencia");
         return;
     }
 
     if (horaFin <= "08:00" || horaFin > "22:00") {
-        alert("El horario de finalización debe estar entre las 08:00 y las 22:00");
+        mostrarNotificacion("El horario de finalización debe estar entre las 08:00 y las 22:00", "advertencia");
         return;
     }
 
@@ -142,14 +157,17 @@ formulario.addEventListener("submit", async function (event) {
         if (!respuesta.ok) {
             throw new Error(datos.error || "No se pudo crear la reserva");
         }
-        alert(esEdicion ? "Reserva modificada correctamente" : "Reserva creada correctamente");
-        
+        mostrarNotificacion(
+        esEdicion ? "Reserva modificada correctamente" : "Reserva creada correctamente",
+        "exito");
+
+
         cancelarEdicion();
         await cargarReservas();
 
     } catch (error) {
         console.error("Error al crear reserva:", error);
-        alert(error.message);
+        mostrarNotificacion(error.message, "error");
     }
 });
 
@@ -168,8 +186,7 @@ function editarReserva(id) {
     });
 
     if (!reserva) {
-        alert("No se encontró la reserva");
-        return;
+    mostrarNotificacion("No se encontró la reserva", "error");        return;
     }
     reservaEnEdicion = reserva;
     document.getElementById("nombre_solicitante").value = reserva.nombre_solicitante;
@@ -237,7 +254,7 @@ async function cargarReservas() {
         reservas.push(...datos);
 
         filtrarReservas();
-        
+
     } catch (error) {
         console.error("Error:", error);
     }
