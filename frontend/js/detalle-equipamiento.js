@@ -17,9 +17,8 @@ const eliminarEquipamiento = async () => {
         throw new Error(respuesta.error)
     }
         else{
-            console.log(respuesta)
-            alert(respuesta.message)
-            window.location = 'http://localhost:8000/equipamientos'
+            alert(respuesta.mensaje)
+            window.location = 'http://localhost:8000/pages/equipamientos.html'
         }
     }
     catch (error){
