@@ -82,10 +82,15 @@
                 <input type="date" id="fecha_reserva" name="fecha" required>
 
                 <label for="hora_inicio">Hora de inicio:</label>
-                <input type="time" id="hora_inicio" name="hora_inicio" required>
-
+                <select id="hora_inicio" name="hora_inicio" required>
+                  <option value="">Seleccioná un horario</option>
+                </select>
+                
                 <label for="hora_fin">Hora de finalizacion: </label>
-                <input type="time" id="hora_fin" name="hora_fin" required>
+                <select id="hora_fin" name="hora_fin" required>
+                  <option value="">Seleccioná un horario</option>
+                </select>
+                
                 <h2>Recurso a reservar</h2>
                 <label for="equipamiento">Equipamiento:</label>
                 <select id="equipamiento" name="equipamiento_id" required>

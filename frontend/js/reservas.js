@@ -2,6 +2,8 @@ const URL_API = "http://localhost:3000/reservas";
 const URL_EQUIPAMIENTOS = "http://localhost:3000/equipamientos";
 
 const formulario = document.getElementById("form-reserva");
+const horaInicio = document.getElementById("hora_inicio");
+const horaFin = document.getElementById("hora_fin");
 
 const tablaReservas = document.querySelector("#tabla_reservas tbody");
 
@@ -10,6 +12,44 @@ const filtroFecha = document.getElementById("filtro_fecha");
 const filtroEquipamiento = document.getElementById("filtro_equipamiento");
 
 const filtroEstado = document.getElementById("filtro_estado");
+
+function cargarHorarios() {
+    const horarios = [];
+
+    for (let hora = 8; hora <= 22; hora++) {
+        horarios.push(`${String(hora).padStart(2, "0")}:00`);
+
+        if (hora < 22) {
+            horarios.push(`${String(hora).padStart(2, "0")}:30`);
+        }
+    }
+
+    horarios.forEach(function (horario) {
+    horaInicio.add(new Option(horario, horario));
+});
+
+actualizarHorariosFin();
+}
+function actualizarHorariosFin() {
+    const inicioSeleccionado = horaInicio.value;
+
+    horaFin.innerHTML = '<option value="">Seleccioná un horario</option>';
+
+    if (!inicioSeleccionado) {
+        return;
+    }
+
+    const opcionesInicio = horaInicio.options;
+
+    for (let i = 0; i < opcionesInicio.length; i++) {
+        const horario = opcionesInicio[i].value;
+
+        if (horario > inicioSeleccionado) {
+            horaFin.add(new Option(horario, horario));
+        }
+    }
+}
+horaInicio.addEventListener("change", actualizarHorariosFin);
 
 let reservas = [];
 
@@ -244,3 +284,5 @@ async function cargarReservas() {
 }
 cargarEquipamientos();
 cargarReservas();
+cargarHorarios();
+
