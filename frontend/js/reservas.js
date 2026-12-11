@@ -252,7 +252,7 @@ window.editarReserva = editarReserva;
         <td>${reserva.hora_fin.slice(0,5)}</td>
         <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
         <td>${reserva.estado}</td>
-        <td><button onclick="editarReserva(${reserva.id})">Editar</button></td>
+        <td><button class="btn-editar"onclick="editarReserva(${reserva.id})">Editar</button></td>
     `;
     tablaReservas.appendChild(fila);
     });

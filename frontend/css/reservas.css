@@ -180,3 +180,18 @@ main section h2 {
     color: #856404;
     border: 1px solid #ffeeba;
 }
+
+.btn-editar {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-editar:hover {
+    background-color: #1d4ed8;
+}
