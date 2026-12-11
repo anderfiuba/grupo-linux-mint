@@ -215,6 +215,10 @@ td strong { color: var(--ink); font-size: 12px; }
 .table-item .resource-symbol { width: 35px; height: 35px; }
 .action-link { color: var(--primary); font-weight: 700; font-size: 11px; }
 .action-link:hover { text-decoration: underline; }
+.action-button {
+    background:none;
+    border:none;
+}
 .table-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 15px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
 
 .footer { padding: 22px 24px; border-top: 1px solid var(--line); color: #9aa5b5; text-align: center; font-size: 10px; }
