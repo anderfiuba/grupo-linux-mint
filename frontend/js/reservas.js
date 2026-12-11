@@ -231,6 +231,7 @@ function mostrarReservas(listaReservas) {
         <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
         <td>${reserva.estado}</td>
         <td><button class="btn-editar" onclick="editarReserva(${reserva.id})">Editar</button></td>
+        <button class="btn-eliminar" onclick="eliminarReserva(${reserva.id})">Eliminar</button>
     `;
     tablaReservas.appendChild(fila);
 });
@@ -272,6 +273,24 @@ function editarReserva(id) {
 }
 window.editarReserva = editarReserva;
     
+}
+
+async function eliminarReserva(id) {
+    try {
+const confirmar = confirm("¿Estás seguro de que querés eliminar esta reserva?");
+if (!confirmar) {
+    return;
+}
+const respuesta = await fetch(`${URL_API}/${id}`, {
+    method: "DELETE"
+});
+if (!respuesta.ok) {
+    throw new Error("Error al eliminar la reserva");
+}
+await cargarReservas();
+    } catch (error) {
+        console.error("Error:", error);
+    }
 }
 
 function filtrarReservas() {
