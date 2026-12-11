@@ -171,11 +171,11 @@
           </div>
 
           <div class="detail-title">
+              <form id='edit-form'>
+
               <p class="detail-code" >Código: <span id='codigo'></span></p>
-              <label>
-                  <h2 id="nombre-equipo">Notebook Lenovo ThinkPad</h2>
-                  <button class='action-link action-button'>Editar</button>
-              </label>
+                  <h2 id=""></h2>
+                  <input id='nombre-equipo'/>
             <span class="status " id="estado-equipo">
               Disponible
             </span>
@@ -202,18 +202,12 @@
 
             <div class="detail-field">
               <span>Tipo</span>
-              <label>
-                  <strong id='tipo'>Notebook</strong>
-                  <button class='action-link action-button'>Editar</button>
-              </label>
+              <input id='tipo'/>
             </div>
 
             <div class="detail-field">
               <span>Marca</span>
-              <label>
-                  <strong id='marca'>Lenovo</strong>
-                  <button class='action-link action-button'>Editar</button>
-              </label>
+                <input id='marca'/>
             </div>
 
             <!--
@@ -230,10 +224,7 @@
 
             <div class="detail-field">
               <span>Ubicación</span>
-              <label>
-                  <strong id='ubicacion'>ubicacion</strong>
-                  <button class='action-link action-button'>Editar</button>
-              </label>
+              <input id='ubicacion'/>
             </div>
 
           </div>
@@ -255,9 +246,10 @@
             Volver
           </a>
 
-          <a href="#" class="btn" id="btn-editar-inferior">
+          <button type='submit' class="btn" id="btn-editar-inferior">
             Confirmar
-          </a>
+          </button>
+              </form>
         </div>
 
       </section>

@@ -47,16 +47,16 @@ const insertarDatos = (equipo, ubicacion) => {
     const lab_name = document.getElementById('ubicacion')
 
 
-    nombre.textContent = equipo.nombre
+    nombre.value = equipo.nombre
     codigo.textContent = equipo.id
     estado.textContent = equipo.estado
     estado.className += equipo.estado == 'mantenimiento' ? 'cancelled' : 'confirmed';
 
-    tipo.textContent = equipo.tipo
-    marca.textContent = equipo.marca
+    tipo.value = equipo.tipo
+    marca.value = equipo.marca
     lab_id.textContent = equipo.laboratorio_id
 
-    lab_name.textContent = ubicacion
+    lab_name.value = ubicacion
 }
 
 btn_eliminar.addEventListener('click', eliminarEquipamiento)
