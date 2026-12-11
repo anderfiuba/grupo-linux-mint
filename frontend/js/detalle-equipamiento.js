@@ -52,7 +52,7 @@ const insertarDatos = (equipo, ubicacion) => {
     estado.textContent = equipo.estado
     estado.className += equipo.estado == 'mantenimiento' ? 'cancelled' : 'confirmed';
 
-    tipo.value = equipo.tipo
+    tipo.value = equipo.tipo.toLowerCase()
     marca.value = equipo.marca
     lab_id.textContent = equipo.laboratorio_id
 

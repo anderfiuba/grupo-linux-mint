@@ -174,8 +174,7 @@
               <form id='edit-form'>
 
               <p class="detail-code" >Código: <span id='codigo'></span></p>
-                  <h2 id=""></h2>
-                  <input id='nombre-equipo'/>
+                  <input id='nombre-equipo' required/>
             <span class="status " id="estado-equipo">
               Disponible
             </span>
@@ -202,12 +201,21 @@
 
             <div class="detail-field">
               <span>Tipo</span>
-              <input id='tipo'/>
+                <select id="tipo" name="tipo" required>
+                    <option value="switch">Switch</option>
+                    <option value="computadora">Computadora</option>
+                    <option value="notebook">Notebook</option>
+                    <option value="proyector">Proyector</option>
+                    <option value="monitor">Monitor</option>
+                    <option value="periferico">Periférico</option>
+                    <option value="audio">Audio</option>
+                    <option value="otro">Otro</option>
+                </select>
             </div>
 
             <div class="detail-field">
               <span>Marca</span>
-                <input id='marca'/>
+                <input id='marca' required/>
             </div>
 
             <!--
@@ -224,7 +232,7 @@
 
             <div class="detail-field">
               <span>Ubicación</span>
-              <input id='ubicacion'/>
+              <select id='ubicacion' required></select>
             </div>
 
           </div>
