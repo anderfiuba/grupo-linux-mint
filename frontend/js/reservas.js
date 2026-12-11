@@ -243,6 +243,21 @@ function editarReserva(id) {
         mostrarNotificacion("No se encontró la reserva", "error");
         return;
     }
+    const ahora = new Date();
+    const fechaActual = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
+    const fechaReserva = reserva.fecha.slice(0, 10);
+    const horaActual = ahora.toTimeString().slice(0, 5);
+
+    if (fechaReserva < fechaActual) {
+    mostrarNotificacion("No se pueden editar reservas pasadas", "advertencia");
+    return;
+    }
+    if (fechaReserva === fechaActual && reserva.hora_fin.slice(0, 5) <= horaActual) {
+    mostrarNotificacion("No se pueden editar reservas cuyo horario ya terminó", "advertencia");
+    return;
+    }
+
+
     reservaEnEdicion = reserva;
     document.getElementById("nombre_solicitante").value = reserva.nombre_solicitante;
     document.getElementById("email_solicitante").value = reserva.email;
