@@ -34,17 +34,29 @@ const cargarEquipo = async () => {
     const lab_data = await fetch(`http://localhost:3000/laboratorios/${equipo.laboratorio_id}`)
     const lab = await lab_data.json()
 
-    insertarDatos(equipo, lab.nombre)
+    const lab_name = document.getElementById('ubicacion')
+
+    await llenarOptionsLaboratorio(lab_name)
+    insertarDatos(equipo, lab_name)
 }
 
-const insertarDatos = (equipo, ubicacion) => {
+const llenarOptionsLaboratorio = async(select) => {
+    let laboratorios = await fetch(`${URL}/laboratorios`)
+    laboratorios = await laboratorios.json()
+
+    laboratorios.forEach((lab) => {
+        let option = new Option(lab.nombre, lab.id)
+        select.appendChild(option)
+    })
+}
+
+const insertarDatos = (equipo, lab_name) => {
     const nombre = document.getElementById('nombre-equipo')
     const codigo = document.getElementById('codigo')
     const estado = document.getElementById('estado-equipo')
     const tipo = document.getElementById('tipo')
     const marca = document.getElementById('marca')
     const lab_id = document.getElementById('lab-id')
-    const lab_name = document.getElementById('ubicacion')
 
 
     nombre.value = equipo.nombre
@@ -52,11 +64,13 @@ const insertarDatos = (equipo, ubicacion) => {
     estado.textContent = equipo.estado
     estado.className += equipo.estado == 'mantenimiento' ? 'cancelled' : 'confirmed';
 
+    marca.value= equipo.marca
+
     tipo.value = equipo.tipo.toLowerCase()
-    marca.value = equipo.marca
     lab_id.textContent = equipo.laboratorio_id
 
-    lab_name.value = ubicacion
+    lab_name.value = equipo.laboratorio_id
+
 }
 
 btn_eliminar.addEventListener('click', eliminarEquipamiento)
