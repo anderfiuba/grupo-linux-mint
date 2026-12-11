@@ -195,3 +195,23 @@ main section h2 {
 .btn-editar:hover {
     background-color: #1d4ed8;
 }
+
+.btn-eliminar {
+    background-color: red;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease; 
+}
+.btn-eliminar:hover {
+    background-color: #b91c1c;
+}
+.acciones-reserva {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+}

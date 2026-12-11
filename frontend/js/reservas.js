@@ -230,8 +230,9 @@ function mostrarReservas(listaReservas) {
         <td>${reserva.hora_fin.slice(0,5)}</td>
         <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
         <td>${reserva.estado}</td>
-        <td><button class="btn-editar" onclick="editarReserva(${reserva.id})">Editar</button></td>
-        <button class="btn-eliminar" onclick="eliminarReserva(${reserva.id})">Eliminar</button>
+        <td class="acciones-reserva">
+        <button class="btn-editar" onclick="editarReserva(${reserva.id})">Editar</button>
+        <button class="btn-eliminar" onclick="eliminarReserva(${reserva.id})">Eliminar</button></td>
     `;
     tablaReservas.appendChild(fila);
 });
