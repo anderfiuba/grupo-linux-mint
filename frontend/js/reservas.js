@@ -221,6 +221,18 @@ function mostrarReservas(listaReservas) {
     const fila = document.createElement("tr");
     const fechaFormateada = new Date(reserva.fecha).toLocaleDateString("es-AR", {
     timeZone: "UTC"
+    });
+    fila.innerHTML = `
+        <td>${reserva.nombre_solicitante}</td>
+        <td>${reserva.email}</td>
+        <td>${fechaFormateada}</td>
+        <td>${reserva.hora_inicio.slice(0,5)}</td>
+        <td>${reserva.hora_fin.slice(0,5)}</td>
+        <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
+        <td>${reserva.estado}</td>
+        <td><button class="btn-editar" onclick="editarReserva(${reserva.id})">Editar</button></td>
+    `;
+    tablaReservas.appendChild(fila);
 });
 function editarReserva(id) {
     const reserva = reservas.find(function (item) {
@@ -244,19 +256,9 @@ function editarReserva(id) {
     formulario.scrollIntoView({ behavior: "smooth" });
 }
 window.editarReserva = editarReserva;
-    fila.innerHTML = `
-        <td>${reserva.nombre_solicitante}</td>
-        <td>${reserva.email}</td>
-        <td>${fechaFormateada}</td>
-        <td>${reserva.hora_inicio.slice(0,5)}</td>
-        <td>${reserva.hora_fin.slice(0,5)}</td>
-        <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
-        <td>${reserva.estado}</td>
-        <td><button class="btn-editar"onclick="editarReserva(${reserva.id})">Editar</button></td>
-    `;
-    tablaReservas.appendChild(fila);
-    });
+    
 }
+
 function filtrarReservas() {
     const fechaSeleccionada = filtroFecha.value;
     const equipamientoSeleccionado = filtroEquipamiento.value;
