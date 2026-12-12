@@ -75,15 +75,25 @@ const insertarDatos = (equipo, lab_name) => {
 }
 
 const editarEquipo = async(equipo)=> {
-    let respuesta = await fetch(`${URL}/equipamientos/${id}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(equipo)
-    })
-    respuesta = await respuesta.json()
-    console.log(respuesta)
+    try{
+        let respuesta = await fetch(`${URL}/equipamientos/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(equipo)
+        })
+        respuesta = await respuesta.json()
+
+        if(respuesta.error){
+            throw new Error(respuesta.error)
+        } else{
+            alert("El equipo se edito con exito")
+        }
+    }
+    catch (err){
+        alert("ERROR: ", err)
+    }
 }
 
 btn_eliminar.addEventListener('click', eliminarEquipamiento)
