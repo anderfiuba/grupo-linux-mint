@@ -4,6 +4,7 @@ const searchParams = new URLSearchParams(window.location.search);
 const id = searchParams.get("id");
 
 const btn_eliminar = document.getElementById('btn-eliminar')
+const formDatos = document.getElementById('form-editar')
 
 const eliminarEquipamiento = async () => {
     try {
@@ -61,7 +62,7 @@ const insertarDatos = (equipo, lab_name) => {
 
     nombre.value = equipo.nombre
     codigo.textContent = equipo.id
-    estado.textContent = equipo.estado
+    estado.value = equipo.estado.toLowerCase()
     estado.className += equipo.estado == 'mantenimiento' ? 'cancelled' : 'confirmed';
 
     marca.value= equipo.marca
@@ -73,6 +74,30 @@ const insertarDatos = (equipo, lab_name) => {
 
 }
 
+const editarEquipo = async(equipo)=> {
+    let respuesta = await fetch(`${URL}/equipamientos/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(equipo)
+    })
+    respuesta = await respuesta.json()
+    console.log(respuesta)
+}
+
 btn_eliminar.addEventListener('click', eliminarEquipamiento)
+
+formDatos.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const equipo = {
+        nombre: formDatos.nombre.value.trim(),
+        tipo: formDatos.tipo.value,
+        marca: formDatos.marca.value.trim(),
+        estado: formDatos.estado.value,
+        laboratorio_id: Number(formDatos.laboratorio.value)
+    }
+    editarEquipo(equipo)
+})
 
 cargarEquipo()

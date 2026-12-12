@@ -171,16 +171,17 @@
           </div>
 
           <div class="detail-title equipment-field">
-              <form id='edit-form'>
+              <form id='form-editar'>
 
               <p class="detail-code" >Código: <span id='codigo'></span></p>
-                  <input id='nombre-equipo' required/>
+                  <input name='nombre' id='nombre-equipo' required/>
           </div>
-            <span class="status " id="estado-equipo">
-              Disponible
-            </span>
+          <select class='status' name='estado' id='estado-equipo'>
+              <option value='mantenimiento'>Mantenimiento</option>
+              <option value='disponible'>Disponible</option>
+          </select>
 
-          <button class="btn danger" id="btn-eliminar">
+          <button type='button' class="btn danger" id="btn-eliminar">
             Eliminar equipo
           </button>
         </div>
@@ -216,7 +217,7 @@
 
             <div class="detail-field equipment-field">
               <span>Marca</span>
-                <input id='marca' required/>
+                <input name='marca' id='marca' required/>
             </div>
 
             <!--
@@ -233,7 +234,7 @@
 
             <div class="detail-field equipment-field">
               <span>Ubicación</span>
-              <select id='ubicacion' required></select>
+              <select id='ubicacion' name='laboratorio' required></select>
             </div>
 
           </div>
