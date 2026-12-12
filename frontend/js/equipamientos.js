@@ -164,6 +164,8 @@ const crearEquipo = async (equipo) => {
     datos = await datos.json()
 
     insertarEquipo(datos)
+    ocultarFormulario()
+    llenarStatsEquiposFiltros()
     ocultarLoader()
 }
 
