@@ -477,6 +477,10 @@ td strong { color: var(--ink); font-size: 12px; }
   }
 }
 
+#estado-equipo{
+    border:none;
+}
+
 @media (max-width: 950px) {
   .topbar { gap: 12px; padding: 0 22px; }
   .nav-link { padding: 9px 10px; font-size: 12px; }
