@@ -98,7 +98,17 @@ const editarEquipo = async(equipo)=> {
 
 btn_eliminar.addEventListener('click', eliminarEquipamiento)
 
+formDatos.addEventListener('keydown', (e)=>{
+    if(e.key ==='Enter'){ 
+        e.preventDefault()
+    }
+})
+
 formDatos.addEventListener('submit', (e) => {
+    if(e.target.keyDown == 'Enter'){
+        e.preventDefault()
+        return
+    }
     e.preventDefault()
     const equipo = {
         nombre: formDatos.nombre.value.trim(),
