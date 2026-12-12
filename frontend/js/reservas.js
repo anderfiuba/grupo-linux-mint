@@ -221,6 +221,18 @@ function mostrarReservas(listaReservas) {
     const fila = document.createElement("tr");
     const fechaFormateada = new Date(reserva.fecha).toLocaleDateString("es-AR", {
     timeZone: "UTC"
+    });
+    fila.innerHTML = `
+        <td>${reserva.nombre_solicitante}</td>
+        <td>${reserva.email}</td>
+        <td>${fechaFormateada}</td>
+        <td>${reserva.hora_inicio.slice(0,5)}</td>
+        <td>${reserva.hora_fin.slice(0,5)}</td>
+        <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
+        <td>${reserva.estado}</td>
+        <td><button class="btn-editar" onclick="editarReserva(${reserva.id})">Editar</button></td>
+    `;
+    tablaReservas.appendChild(fila);
 });
 function editarReserva(id) {
     const reserva = reservas.find(function (item) {
@@ -231,6 +243,21 @@ function editarReserva(id) {
         mostrarNotificacion("No se encontró la reserva", "error");
         return;
     }
+    const ahora = new Date();
+    const fechaActual = new Date(ahora.getTime() - ahora.getTimezoneOffset() * 60000).toISOString().slice(0, 10); 
+    const fechaReserva = reserva.fecha.slice(0, 10);
+    const horaActual = ahora.toTimeString().slice(0, 5);
+
+    if (fechaReserva < fechaActual) {
+    mostrarNotificacion("No se pueden editar reservas pasadas", "advertencia");
+    return;
+    }
+    if (fechaReserva === fechaActual && reserva.hora_fin.slice(0, 5) <= horaActual) {
+    mostrarNotificacion("No se pueden editar reservas cuyo horario ya terminó", "advertencia");
+    return;
+    }
+
+
     reservaEnEdicion = reserva;
     document.getElementById("nombre_solicitante").value = reserva.nombre_solicitante;
     document.getElementById("email_solicitante").value = reserva.email;
@@ -244,19 +271,9 @@ function editarReserva(id) {
     formulario.scrollIntoView({ behavior: "smooth" });
 }
 window.editarReserva = editarReserva;
-    fila.innerHTML = `
-        <td>${reserva.nombre_solicitante}</td>
-        <td>${reserva.email}</td>
-        <td>${fechaFormateada}</td>
-        <td>${reserva.hora_inicio.slice(0,5)}</td>
-        <td>${reserva.hora_fin.slice(0,5)}</td>
-        <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
-        <td>${reserva.estado}</td>
-        <td><button onclick="editarReserva(${reserva.id})">Editar</button></td>
-    `;
-    tablaReservas.appendChild(fila);
-    });
+    
 }
+
 function filtrarReservas() {
     const fechaSeleccionada = filtroFecha.value;
     const equipamientoSeleccionado = filtroEquipamiento.value;
