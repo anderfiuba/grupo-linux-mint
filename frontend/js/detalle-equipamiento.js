@@ -8,6 +8,10 @@ const formDatos = document.getElementById('form-editar')
 
 const eliminarEquipamiento = async () => {
     try {
+        const confirmacion =confirm("quieres eliminar este equipaminto?")
+        if(!confirmacion){
+            return
+        }
     let respuesta = await fetch(`http://localhost:3000/equipamientos/${id}`, {
         method: 'DELETE'
     })
@@ -76,6 +80,10 @@ const insertarDatos = (equipo, lab_name) => {
 
 const editarEquipo = async(equipo)=> {
     try{
+        const confirmacion =confirm("quieres editar este equipaminto?")
+        if(!confirmacion){
+            return
+        }
         let respuesta = await fetch(`${URL}/equipamientos/${id}`, {
             method: 'PUT',
             headers: {
