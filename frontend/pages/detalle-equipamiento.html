@@ -170,15 +170,15 @@
             </svg>
           </div>
 
-          <div class="detail-title">
+          <div class="detail-title equipment-field">
               <form id='edit-form'>
 
               <p class="detail-code" >Código: <span id='codigo'></span></p>
                   <input id='nombre-equipo' required/>
+          </div>
             <span class="status " id="estado-equipo">
               Disponible
             </span>
-          </div>
 
           <button class="btn danger" id="btn-eliminar">
             Eliminar equipo
@@ -199,7 +199,7 @@
             </div>
               -->
 
-            <div class="detail-field">
+            <div class="detail-field equipment-field">
               <span>Tipo</span>
                 <select id="tipo" name="tipo" required>
                     <option value="switch">Switch</option>
@@ -208,12 +208,13 @@
                     <option value="proyector">Proyector</option>
                     <option value="monitor">Monitor</option>
                     <option value="periferico">Periférico</option>
+                    <option value="instrumento">Instrumento</option>
                     <option value="audio">Audio</option>
                     <option value="otro">Otro</option>
                 </select>
             </div>
 
-            <div class="detail-field">
+            <div class="detail-field equipment-field">
               <span>Marca</span>
                 <input id='marca' required/>
             </div>
@@ -230,7 +231,7 @@
               <strong id='lab-id'>2</strong>
             </div>
 
-            <div class="detail-field">
+            <div class="detail-field equipment-field">
               <span>Ubicación</span>
               <select id='ubicacion' required></select>
             </div>
@@ -238,8 +239,7 @@
           </div>
         </div>
 
-        <div class="detail-divider"></div>
-
+<!--
         <div class="detail-section">
           <h3>Información adicional</h3>
           <p class="detail-description">
@@ -248,7 +248,7 @@
             del equipamiento.
           </p>
         </div>
-
+-->
         <div class="detail-actions">
           <a href="equipamientos.html" class="btn secondary">
             Volver
