@@ -137,6 +137,10 @@ botonBusqueda.addEventListener('click', ()=>{
     buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
 })
 
+busqueda.addEventListener('keyup', (e) => {
+    buscarFiltros(e.target.value, filtroTipo.value, filtroEstado.value)
+})
+
 llenarStatsEquiposFiltros()
 
 const llenarOptionsLaboratorio = async() => {
