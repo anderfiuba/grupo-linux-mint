@@ -98,6 +98,16 @@ const editarEquipo = async(equipo)=> {
 
 btn_eliminar.addEventListener('click', eliminarEquipamiento)
 
+formDatos.laboratorio.addEventListener('change', (e) => {
+    const lab_id = document.getElementById('lab-id') 
+    lab_id.innerText = e.target.value
+})
+
+formDatos.estado.addEventListener('change', (e) =>{
+    const clase = e.target.value == 'mantenimiento'? 'cancelled':'confirmed'
+    e.target.className = `status ${clase}`
+})
+//evita que se adite el equipo al apretar enter
 formDatos.addEventListener('keydown', (e)=>{
     if(e.key ==='Enter'){ 
         e.preventDefault()
