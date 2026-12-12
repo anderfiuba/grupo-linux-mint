@@ -8,8 +8,8 @@
     <link rel="stylesheet" href="../css/reservas.css">
 </head>
 <body>
-
-
+    
+    
 <header class="topbar">
   <a class="brand" href="../index.html">
     <span class="brand-mark">
@@ -75,23 +75,28 @@
                 <h2 id="titulo-formulario">Nueva Reserva</h2>
                 <label for="nombre_solicitante">Nombre completo del solicitante:</label>
                 <input type="text" id="nombre_solicitante" name="nombre" required>
-
+        
                 <label for="email_solicitante">Email: </label>
                 <input type="email" id="email_solicitante" name="email" required>
                 <label for="fecha_reserva">Fecha de la reserva:</label>
                 <input type="date" id="fecha_reserva" name="fecha" required>
 
                 <label for="hora_inicio">Hora de inicio:</label>
-                <input type="time" id="hora_inicio" name="hora_inicio" required>
-
+                <select id="hora_inicio" name="hora_inicio" required>
+                  <option value="">Seleccioná un horario</option>
+                </select>
+                
                 <label for="hora_fin">Hora de finalizacion: </label>
-                <input type="time" id="hora_fin" name="hora_fin" required>
+                <select id="hora_fin" name="hora_fin" required>
+                  <option value="">Seleccioná un horario</option>
+                </select>
+                
                 <h2>Recurso a reservar</h2>
                 <label for="equipamiento">Equipamiento:</label>
                 <select id="equipamiento" name="equipamiento_id" required>
                     <option value="">Seleccione un equipamiento</option>
                 </select>
-
+                
                 <button type="submit" id="confirmar_reserva">Confirmar reserva</button>
                 <button type="button" id="cancelar_edicion" hidden>Cancelar edición</button>
             </form>
@@ -99,7 +104,7 @@
         </section>
         <section id="filtros_reservas">
             <h2>Filtrar reservas</h2>
-
+            
             <label for="filtro_fecha">Fecha:</label>
             <input type="date" id="filtro_fecha">
 
@@ -107,7 +112,7 @@
             <select id="filtro_equipamiento">
                 <option value="">Todos</option>
             </select>
-
+            
             <label for ="filtro_estado">Estado:</label>
             <select id="filtro_estado">
                 <option value="">Todos</option>
