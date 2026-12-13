@@ -32,10 +32,10 @@ const insertarRecurso = (id, nombre, direccion, capacidad) => {
                 </svg>
               </div>
             </div>
-            <h3>${nombre}</h3>
-            <span class="muted">${direccion}</span>
+            <h3 class="nombre-laboratorio"></h3>
+            <span class="muted direccion-laboratorio"></span>
             <div class="resource-meta">
-              <span>Capacidad: <strong>${capacidad}</strong></span
+              <span>Capacidad: <strong class="capacidad-laboratorio"></strong></span>
             </div>
 
             <a class="btn" href="reservas.html">
@@ -60,6 +60,13 @@ const insertarRecurso = (id, nombre, direccion, capacidad) => {
 
           </article>
     `
+    const tarjeta = tabla_recursos.lastElementChild
+
+    tarjeta.querySelector('.nombre-laboratorio').textContent = nombre
+
+    tarjeta.querySelector('.direccion-laboratorio').textContent = direccion
+
+    tarjeta.querySelector('.capacidad-laboratorio').textContent = capacidad
 }
 
 const rellenarTabla = (data) => {
@@ -91,10 +98,21 @@ const buscarRecursos = (nombre) => {
 }
 
 const rellenarRecursos = async () => {
-    const respuesta = await fetch(`${URL}/laboratorios`)
-    laboratorios = await respuesta.json()
+    try {
+        const respuesta = await fetch(`${URL}/laboratorios`)
 
-    rellenarTabla(laboratorios)
+        if (!respuesta.ok) {
+            alert('Error al obtener laboratorios')
+            return
+        }
+
+        laboratorios = await respuesta.json()
+
+        rellenarTabla(laboratorios)
+
+    } catch (error) {
+        alert('No se pudo conectar con el servidor')
+    }
 }
 
 function mostrarFormulario() {
@@ -124,70 +142,87 @@ function nuevoLaboratorio() {
 }
 
 const crearLaboratorio = async (laboratorio) => {
-    const respuesta = await fetch(`${URL}/laboratorios`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(laboratorio)
-    })
+    try {
+        const respuesta = await fetch(`${URL}/laboratorios`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(laboratorio)
+        })
 
-    if (!respuesta.ok) {
-        alert('Error al crear laboratorio')
-        return
+        if (!respuesta.ok) {
+            const datos = await respuesta.json()
+            alert(datos.error || 'Error al crear laboratorio')
+            return
+        }
+
+        ocultarFormulario()
+        busqueda.value = ''
+        await rellenarRecursos()
+
+    } catch (error) {
+        alert('No se pudo conectar con el servidor')
     }
-
-    ocultarFormulario()
-
-    busqueda.value = ''
-    await rellenarRecursos()
 }
 
 const editarLaboratorio = async (id) => {
-    const respuesta = await fetch(`${URL}/laboratorios/${id}`)
+    try {
+        const respuesta = await fetch(`${URL}/laboratorios/${id}`)
 
-    if (!respuesta.ok) {
-        alert('Error al obtener laboratorio')
-        return
+        if (!respuesta.ok) {
+            const datos = await respuesta.json()
+            alert(datos.error || 'Error al obtener laboratorio')
+            return
+        }
+
+        const laboratorio = await respuesta.json()
+
+        laboratorioEditado = id
+
+        tituloFormulario.textContent = 'Editar laboratorio'
+
+        formDatos.nombre.value = laboratorio.nombre
+        formDatos.edificio.value = laboratorio.edificio
+        formDatos.aula.value = laboratorio.aula
+        formDatos.capacidad.value = laboratorio.capacidad
+
+        formDatos.horario_apertura.value =
+            laboratorio.horario_apertura.slice(0, 5)
+
+        formDatos.horario_cierre.value =
+            laboratorio.horario_cierre.slice(0, 5)
+
+        mostrarFormulario()
+
+    } catch (error) {
+        alert('No se pudo conectar con el servidor')
     }
-
-    const laboratorio = await respuesta.json()
-
-    laboratorioEditado = id
-
-    tituloFormulario.textContent = 'Editar laboratorio'
-
-    formDatos.nombre.value = laboratorio.nombre
-    formDatos.edificio.value = laboratorio.edificio
-    formDatos.aula.value = laboratorio.aula
-    formDatos.capacidad.value = laboratorio.capacidad
-
-    formDatos.horario_apertura.value =
-        laboratorio.horario_apertura.slice(0, 5)
-
-    formDatos.horario_cierre.value =
-        laboratorio.horario_cierre.slice(0, 5)
-
-    mostrarFormulario()
 }
 
 const modificarLaboratorio = async (id, laboratorio) => {
-    const respuesta = await fetch(`${URL}/laboratorios/${id}`, {
-        method: 'PUT',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(laboratorio)
-    })
+    try {
+        const respuesta = await fetch(`${URL}/laboratorios/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(laboratorio)
+        })
 
-    if (!respuesta.ok) {
-        alert('Error al modificar laboratorio')
-        return
+        if (!respuesta.ok) {
+            const datos = await respuesta.json()
+            alert(datos.error || 'Error al modificar laboratorio')
+            return
+        }
+
+        ocultarFormulario()
+        busqueda.value = ''
+        await rellenarRecursos()
+
+    } catch (error) {
+        alert('No se pudo conectar con el servidor')
     }
-
-    ocultarFormulario()
-    busqueda.value = ''
-    await rellenarRecursos()
 }
 
 const eliminarLaboratorio = async (id) => {
@@ -199,21 +234,57 @@ const eliminarLaboratorio = async (id) => {
         return
     }
 
-    const respuesta = await fetch(`${URL}/laboratorios/${id}`, {
-        method: 'DELETE'
-    })
+    try {
+        const respuesta = await fetch(`${URL}/laboratorios/${id}`, {
+            method: 'DELETE'
+        })
 
-    if (!respuesta.ok) {
-        alert('Error al eliminar laboratorio')
-        return
+        if (!respuesta.ok) {
+            const datos = await respuesta.json()
+            alert(datos.error || 'Error al eliminar laboratorio')
+            return
+        }
+
+        if (laboratorioEditado === id) {
+            ocultarFormulario()
+        }
+
+        busqueda.value = ''
+        await rellenarRecursos()
+
+    } catch (error) {
+        alert('No se pudo conectar con el servidor')
+    }
+}
+
+const validarLaboratorio = (laboratorio) => {
+    if (!laboratorio.nombre || !laboratorio.edificio) {
+        alert('Completá los campos obligatorios')
+        return false
     }
 
-    if (laboratorioEditado === id) {
-        ocultarFormulario()
+    if (!Number.isInteger(laboratorio.aula)) {
+        alert('El aula debe ser un número entero')
+        return false
     }
 
-    busqueda.value = ''
-    await rellenarRecursos()
+    if (!Number.isInteger(laboratorio.capacidad) ||
+        laboratorio.capacidad <= 0) {
+        alert('La capacidad debe ser un número entero mayor a cero')
+        return false
+    }
+
+    if (!laboratorio.horario_apertura || !laboratorio.horario_cierre) {
+        alert('Completá los horarios del laboratorio')
+        return false
+    }
+
+    if (laboratorio.horario_apertura >= laboratorio.horario_cierre) {
+        alert('El horario de cierre debe ser posterior al de apertura')
+        return false
+    }
+
+    return true
 }
 
 btnAgregar.addEventListener("click", nuevoLaboratorio);
@@ -227,7 +298,7 @@ busqueda.addEventListener('input', () => {
     rellenarTabla(data)
 })
 
-formDatos.addEventListener('submit', (event) => {
+formDatos.addEventListener('submit', async (event) => {
     event.preventDefault()
 
     const laboratorio = {
@@ -239,10 +310,22 @@ formDatos.addEventListener('submit', (event) => {
         horario_cierre: formDatos.horario_cierre.value
     }
 
-    if (laboratorioEditado === null) {
-        crearLaboratorio(laboratorio)
-    } else {
-        modificarLaboratorio(laboratorioEditado, laboratorio)
+    if (!validarLaboratorio(laboratorio)) {
+        return
+    }
+
+    const btnGuardar = formDatos.querySelector('button[type="submit"]')
+
+    btnGuardar.disabled = true
+
+    try {
+        if (laboratorioEditado === null) {
+            await crearLaboratorio(laboratorio)
+        } else {
+            await modificarLaboratorio(laboratorioEditado, laboratorio)
+        }
+    } finally {
+        btnGuardar.disabled = false
     }
 })
 
