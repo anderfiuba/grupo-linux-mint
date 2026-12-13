@@ -11,6 +11,8 @@ const btnCancelar = document.getElementById('btn-cancelar-laboratorio')
 const formulario = document.getElementById('form-laboratorio')
 const formDatos = document.getElementById('form-datos-laboratorio')
 
+let laboratorios = []
+
 const insertarRecurso = (nombre, direccion, capacidad) => {
     tabla_recursos.innerHTML += `
           <article class="card resource-card">
@@ -48,14 +50,11 @@ const rellenarTabla = (data) =>{
     })
 }
 
-const buscarRecursos = async (nombre) => {
-    let data = await fetch(`${URL}/laboratorios`)    
-    data = await data.json()
+const buscarRecursos = (nombre) => {
+    const resultado = []
 
-    resultado = []
-
-    data.forEach((recurso) => {
-        if(recurso.nombre.toLowerCase().includes(nombre)) {
+    laboratorios.forEach((recurso) => {
+        if (recurso.nombre.toLowerCase().includes(nombre)) {
             resultado.push(recurso)
         }
     })
@@ -64,10 +63,10 @@ const buscarRecursos = async (nombre) => {
 }
 
 const rellenarRecursos = async () => {
-    let data = await fetch(`${URL}/laboratorios`)
-    data = await data.json()
+    const respuesta = await fetch(`${URL}/laboratorios`)
+    laboratorios = await respuesta.json()
 
-    rellenarTabla(data)
+    rellenarTabla(laboratorios)
 }
 
 function mostrarFormulario() {
@@ -99,17 +98,20 @@ const crearLaboratorio = async (laboratorio) => {
     }
 
     ocultarFormulario()
+
+    busqueda.value = ''
+    await rellenarRecursos()
 }
 
 btnAgregar.addEventListener("click", mostrarFormulario);
 btnCerrar.addEventListener("click", ocultarFormulario);
 btnCancelar.addEventListener("click", ocultarFormulario);
 
-busqueda.addEventListener('keydown', async(e) => {
-    if (e.key == 'Enter') {
-        let data = await buscarRecursos(busqueda.value.toLowerCase())
-        rellenarTabla(data)
-    }
+busqueda.addEventListener('input', () => {
+    const nombre = busqueda.value.trim().toLowerCase()
+    const data = buscarRecursos(nombre)
+
+    rellenarTabla(data)
 })
 
 formDatos.addEventListener('submit', (event) => {
