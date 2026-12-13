@@ -4,6 +4,13 @@ const tabla_recursos = document.querySelector('.resource-grid')
 const recursos_encontrados = document.getElementById('encontrados')
 const busqueda = document.getElementById('busqueda') 
 
+const btnAgregar = document.getElementById('btn-agregar-laboratorio')
+const btnCerrar = document.getElementById('btn-cerrar-formulario')
+const btnCancelar = document.getElementById('btn-cancelar-laboratorio')
+
+const formulario = document.getElementById('form-laboratorio')
+const formDatos = document.getElementById('form-datos-laboratorio')
+
 const insertarRecurso = (nombre, direccion, capacidad) => {
     tabla_recursos.innerHTML += `
           <article class="card resource-card">
@@ -62,6 +69,24 @@ const rellenarRecursos = async () => {
 
     rellenarTabla(data)
 }
+
+function mostrarFormulario() {
+    formulario.hidden = false;
+
+    formulario.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function ocultarFormulario() {
+    formulario.hidden = true;
+    formDatos.reset();
+}
+
+btnAgregar.addEventListener("click", mostrarFormulario);
+btnCerrar.addEventListener("click", ocultarFormulario);
+btnCancelar.addEventListener("click", ocultarFormulario);
 
 busqueda.addEventListener('keydown', async(e) => {
     if (e.key == 'Enter') {
