@@ -37,13 +37,25 @@ const insertarRecurso = (id, nombre, direccion, capacidad) => {
             <div class="resource-meta">
               <span>Capacidad: <strong>${capacidad}</strong></span
             </div>
-            <a class="btn" href="reservas.html">Ver disponibilidad</a>
+
+            <a class="btn" href="reservas.html">
+              Ver disponibilidad
+            </a>
+
             <button
               type="button"
               class="btn secondary"
               onclick="editarLaboratorio(${id})"
             >
               Editar
+          </button>
+
+          <button
+            type="button"
+            class="btn secondary"
+            onclick="eliminarLaboratorio(${id})"
+          >
+            Eliminar
           </button>
 
           </article>
@@ -174,6 +186,32 @@ const modificarLaboratorio = async (id, laboratorio) => {
     }
 
     ocultarFormulario()
+    busqueda.value = ''
+    await rellenarRecursos()
+}
+
+const eliminarLaboratorio = async (id) => {
+    const confirmar = confirm(
+        '¿Estás seguro de que querés eliminar este laboratorio?'
+    )
+
+    if (!confirmar) {
+        return
+    }
+
+    const respuesta = await fetch(`${URL}/laboratorios/${id}`, {
+        method: 'DELETE'
+    })
+
+    if (!respuesta.ok) {
+        alert('Error al eliminar laboratorio')
+        return
+    }
+
+    if (laboratorioEditado === id) {
+        ocultarFormulario()
+    }
+
     busqueda.value = ''
     await rellenarRecursos()
 }
