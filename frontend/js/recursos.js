@@ -84,6 +84,23 @@ function ocultarFormulario() {
     formDatos.reset();
 }
 
+const crearLaboratorio = async (laboratorio) => {
+    const respuesta = await fetch(`${URL}/laboratorios`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(laboratorio)
+    })
+
+    if (!respuesta.ok) {
+        alert('Error al crear laboratorio')
+        return
+    }
+
+    ocultarFormulario()
+}
+
 btnAgregar.addEventListener("click", mostrarFormulario);
 btnCerrar.addEventListener("click", ocultarFormulario);
 btnCancelar.addEventListener("click", ocultarFormulario);
@@ -93,6 +110,21 @@ busqueda.addEventListener('keydown', async(e) => {
         let data = await buscarRecursos(busqueda.value.toLowerCase())
         rellenarTabla(data)
     }
+})
+
+formDatos.addEventListener('submit', (event) => {
+    event.preventDefault()
+
+    const laboratorio = {
+        nombre: formDatos.nombre.value.trim(),
+        edificio: formDatos.edificio.value.trim(),
+        aula: Number(formDatos.aula.value),
+        capacidad: Number(formDatos.capacidad.value),
+        horario_apertura: formDatos.horario_apertura.value,
+        horario_cierre: formDatos.horario_cierre.value
+    }
+
+    crearLaboratorio(laboratorio)
 })
 
 rellenarRecursos()
