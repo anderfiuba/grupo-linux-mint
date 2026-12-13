@@ -12,8 +12,11 @@ const formulario = document.getElementById('form-laboratorio')
 const formDatos = document.getElementById('form-datos-laboratorio')
 
 let laboratorios = []
+let laboratorioEditado = null
 
-const insertarRecurso = (nombre, direccion, capacidad) => {
+const tituloFormulario = document.getElementById('titulo-formulario')
+
+const insertarRecurso = (id, nombre, direccion, capacidad) => {
     tabla_recursos.innerHTML += `
           <article class="card resource-card">
             <div class="resource-card-top">
@@ -35,18 +38,31 @@ const insertarRecurso = (nombre, direccion, capacidad) => {
               <span>Capacidad: <strong>${capacidad}</strong></span
             </div>
             <a class="btn" href="reservas.html">Ver disponibilidad</a>
+            <button
+              type="button"
+              class="btn secondary"
+              onclick="editarLaboratorio(${id})"
+            >
+              Editar
+          </button>
+
           </article>
     `
 }
 
-const rellenarTabla = (data) =>{
-
+const rellenarTabla = (data) => {
     recursos_encontrados.textContent = data.length
     tabla_recursos.innerHTML = ''
 
     data.forEach((recurso) => {
         let direccion = `${recurso.edificio} - ${recurso.aula}`
-        insertarRecurso(recurso.nombre, direccion, recurso.capacidad)
+
+        insertarRecurso(
+            recurso.id,
+            recurso.nombre,
+            direccion,
+            recurso.capacidad
+        )
     })
 }
 
@@ -81,6 +97,18 @@ function mostrarFormulario() {
 function ocultarFormulario() {
     formulario.hidden = true;
     formDatos.reset();
+
+    laboratorioEditado = null;
+    tituloFormulario.textContent = 'Nuevo laboratorio';
+}
+
+function nuevoLaboratorio() {
+    laboratorioEditado = null;
+    formDatos.reset();
+
+    tituloFormulario.textContent = 'Nuevo laboratorio';
+
+    mostrarFormulario();
 }
 
 const crearLaboratorio = async (laboratorio) => {
@@ -103,7 +131,54 @@ const crearLaboratorio = async (laboratorio) => {
     await rellenarRecursos()
 }
 
-btnAgregar.addEventListener("click", mostrarFormulario);
+const editarLaboratorio = async (id) => {
+    const respuesta = await fetch(`${URL}/laboratorios/${id}`)
+
+    if (!respuesta.ok) {
+        alert('Error al obtener laboratorio')
+        return
+    }
+
+    const laboratorio = await respuesta.json()
+
+    laboratorioEditado = id
+
+    tituloFormulario.textContent = 'Editar laboratorio'
+
+    formDatos.nombre.value = laboratorio.nombre
+    formDatos.edificio.value = laboratorio.edificio
+    formDatos.aula.value = laboratorio.aula
+    formDatos.capacidad.value = laboratorio.capacidad
+
+    formDatos.horario_apertura.value =
+        laboratorio.horario_apertura.slice(0, 5)
+
+    formDatos.horario_cierre.value =
+        laboratorio.horario_cierre.slice(0, 5)
+
+    mostrarFormulario()
+}
+
+const modificarLaboratorio = async (id, laboratorio) => {
+    const respuesta = await fetch(`${URL}/laboratorios/${id}`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(laboratorio)
+    })
+
+    if (!respuesta.ok) {
+        alert('Error al modificar laboratorio')
+        return
+    }
+
+    ocultarFormulario()
+    busqueda.value = ''
+    await rellenarRecursos()
+}
+
+btnAgregar.addEventListener("click", nuevoLaboratorio);
 btnCerrar.addEventListener("click", ocultarFormulario);
 btnCancelar.addEventListener("click", ocultarFormulario);
 
@@ -126,7 +201,11 @@ formDatos.addEventListener('submit', (event) => {
         horario_cierre: formDatos.horario_cierre.value
     }
 
-    crearLaboratorio(laboratorio)
+    if (laboratorioEditado === null) {
+        crearLaboratorio(laboratorio)
+    } else {
+        modificarLaboratorio(laboratorioEditado, laboratorio)
+    }
 })
 
 rellenarRecursos()
