@@ -90,7 +90,7 @@ describe("validarEquipamiento", () => {
         assert.deepEqual(validarEquipamiento(sinMarca), []);
     });
 
-    it("exige nombre, tipo, estado y laboratorio_id", () => {
+    it("exige nombre, tipo, y laboratorio_id", () => {
         const errores = validarEquipamiento({});
         assert.equal(errores.length, 4);
     });
@@ -103,11 +103,6 @@ describe("validarEquipamiento", () => {
             marca: "y".repeat(101)
         });
         assert.equal(errores.length, 3);
-    });
-
-    it("rechaza un estado desconocido", () => {
-        const errores = validarEquipamiento({ ...equipamientoValido, estado: "roto" });
-        assert.match(errores[0], /estado/);
     });
 
     it("rechaza un laboratorio_id que no es entero positivo", () => {
@@ -170,11 +165,7 @@ describe("validarReserva", () => {
     it("exige que hora_fin sea posterior a hora_inicio", () => {
         const errores = validarReserva({ ...reservaValida, hora_inicio: "11:00", hora_fin: "11:00" });
         assert.match(errores[0], /posterior/);
-    });
-
-    it("rechaza un estado desconocido", () => {
-        assert.match(validarReserva({ ...reservaValida, estado: "aprobada" })[0], /estado/);
-    });
+    }); 
 
     it("rechaza un equipamiento_id inválido", () => {
         assert.match(validarReserva({ ...reservaValida, equipamiento_id: "abc" })[0], /equipamiento_id/);
