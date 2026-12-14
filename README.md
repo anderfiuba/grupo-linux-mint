@@ -2,11 +2,14 @@
 
 ## Como levantar
 
+```bash
+docker compose up -d --build
+```
+
 ### FrontEnd
 
 ```bash
-cd frontend
-python3 -m http.server
+docker compose up -d frontend
 ```
 para acceder: localhost:8000/
 
@@ -15,9 +18,7 @@ para acceder: localhost:8000/
 Requisitos: Docker y Node.js.
 
 ```bash
-docker compose up -d   # levanta PostgreSQL y carga schema.sql + seeds.sql
-cd backend
-npm start              # API en http://localhost:3000
+docker compose up -d backend  # levanta PostgreSQL y carga schema.sql + seeds.sql
 ```
 
 > Los scripts de `database/scripts` solo se ejecutan la primera vez que se crea el volumen.
