@@ -90,6 +90,81 @@ Se revisa al crear un equipamiento y al moverlo a otro laboratorio.
 | 409 | Reserva superpuesta, equipamiento en mantenimiento, laboratorio con la capacidad completa, o equipamiento con reservas al intentar borrarlo |
 | 500 | Error inesperado del servidor |
 
+## Login administrativo
+
+TurnoLab cuenta con una pantalla de acceso administrativo
+mediante usuario y contraseña.
+
+### Credenciales de demostración
+
+- Usuario: admin
+- Contraseña: admin
+
+No existe un registro público de nuevos usuarios.
+
+### Funcionamiento
+
+1. El usuario ingresa sus credenciales en login.html.
+2. El frontend realiza una petición POST a /auth/login.
+3. El backend consulta las credenciales en PostgreSQL.
+4. Si son correctas, se registra el estado de acceso
+   mediante sessionStorage.
+5. El usuario es redirigido al dashboard.
+6. Al cerrar sesión, se elimina el estado almacenado
+   y se redirige al login.
+
+### Endpoint de autenticación
+
+| Método | Endpoint    | Descripción               |
+|--------|-------------|---------------------------|
+| POST   | /auth/login | Verificar las credenciales |
+
+### Respuestas HTTP
+
+| Código | Descripción                  |
+|--------|------------------------------|
+| 200    | Credenciales correctas       |
+| 400    | Campos obligatorios vacíos   |
+| 401    | Credenciales incorrectas     |
+| 500    | Error interno del servidor   |
+
+### Actualización de una base de datos existente
+
+Ejecutar las migraciones crear_usuarios.sql y
+modificar_usuarios.sql, en ese orden, únicamente si
+todavía no fueron aplicadas.
+
+Registrar el administrador mediante la siguiente consulta:
+
+    INSERT INTO usuarios (usuario, password)
+    VALUES ('admin', 'admin')
+    ON CONFLICT (usuario) DO UPDATE
+    SET password = EXCLUDED.password;
+
+Las instalaciones nuevas incluyen el administrador
+mediante el archivo seeds.sql.
+
+### Pruebas automatizadas
+
+Desde la carpeta backend:
+
+    npm test
+
+El archivo auth.test.js verifica los escenarios exitosos
+y los errores del endpoint de login.
+
+### Alcance
+
+La autenticación fue implementada con fines académicos.
+Las credenciales son de demostración y se almacenan
+en texto plano.
+
+sessionStorage controla la navegación del frontend,
+pero no constituye una protección real de la API.
+
+Esta implementación no está destinada a producción.
+
+
 #### Tests
 
 Los tests usan el runner nativo de Node (`node:test`) y simulan la base de datos,
