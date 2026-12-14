@@ -7,6 +7,8 @@ const btnCancelar = document.getElementById("btn-cancelar-equipo");
 const formulario = document.getElementById("form-equipo");
 const formDatos = document.getElementById("form-agregar-equipo");
 
+const selectLabs = document.getElementById('laboratorio_id')
+
 const tablaEquipos = document.getElementById('tabla-equipos')
 const busqueda = document.getElementById('busqueda')
 const botonBusqueda = document.getElementById('boton-busqueda')
@@ -96,10 +98,6 @@ const agregarFiltroTipos = (tipo) => {
 
     filtroTipo.appendChild(option)
 }
-const agregarFiltroLabs = (lab_name, lab_id) =>{
-    const option = new Option(lab_id, lab_name)
-    filtroLabs.appendChild(option)
-}
 
 const buscarFiltros = async (nombre, tipo, estado, lab_id) =>  {
     tablaEquipos.innerHTML = ''
@@ -118,7 +116,7 @@ const buscarFiltros = async (nombre, tipo, estado, lab_id) =>  {
             coincideNombreId = true
         }
 
-        if(coincideTipo && coincideEstado && coincideNombreId){
+        if(coincideTipo && coincideEstado && coincideNombreId && coincideLab){
             insertarEquipo(equipo)
         }
     })
@@ -151,9 +149,10 @@ const llenarOptionsLaboratorio = async() => {
     laboratorios = await laboratorios.json()
 
     laboratorios.forEach((lab) => {
-        let option = new Option(lab.nombre, lab.id)
-        formDatos.laboratorio_id.appendChild(option)
-        filtroLabs.appendChild(option)
+        const option_a = new Option(lab.nombre, lab.id)
+        filtroLabs.appendChild(option_a)
+        const option_b = new Option(lab.nombre, lab.id)
+        selectLabs.appendChild(option_b)
     })
 }
 
@@ -172,6 +171,7 @@ const crearEquipo = async (equipo) => {
     datos = await datos.json()
 
     insertarEquipo(datos)
+    data.push(equipo)
     ocultarLoader()
 }
 
