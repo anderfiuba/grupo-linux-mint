@@ -1,5 +1,5 @@
 services:
-  postgres:
+  db:
     image: postgres:18.7
     container_name: turnolab_db
     restart: unless-stopped
@@ -16,6 +16,27 @@ services:
       - datos_turnolab:/var/lib/postgresql/
       - ./database/scripts/schema.sql:/docker-entrypoint-initdb.d/01-schemas.sql:ro
       - ./database/scripts/seeds.sql:/docker-entrypoint-initdb.d/02-seeds.sql:ro
+  
+  backend:
+    build: ./backend
+    restart: always
+    ports:
+      "3000:3000"
+
+    volumes:
+      ./backend:/app
+      /app/node_modules
+
+  fronend:
+    image: python:3.11-alpine
+    working_dir: /app
+    ports:
+      "8000:8000"
+
+    volumes:
+      ./frontend:/app
+
+    command: python -m http.server 8000
 
 volumes:
   datos_turnolab:
