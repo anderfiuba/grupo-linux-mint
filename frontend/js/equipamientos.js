@@ -12,6 +12,8 @@ const busqueda = document.getElementById('busqueda')
 const botonBusqueda = document.getElementById('boton-busqueda')
 const filtroTipo = document.getElementById('filtro-tipo')
 const filtroEstado = document.getElementById('filtro-estado')
+const filtroLabs = document.getElementById('filtro-laboratorio')
+
 
 let data;
 
@@ -94,13 +96,18 @@ const agregarFiltroTipos = (tipo) => {
 
     filtroTipo.appendChild(option)
 }
+const agregarFiltroLabs = (lab_name, lab_id) =>{
+    const option = new Option(lab_id, lab_name)
+    filtroLabs.appendChild(option)
+}
 
-const buscarFiltros = async (nombre, tipo, estado) =>  {
+const buscarFiltros = async (nombre, tipo, estado, lab_id) =>  {
     tablaEquipos.innerHTML = ''
     data.forEach((equipo) => {
         let coincideNombreId = false
         const coincideTipo = equipo.tipo == tipo || tipo == 'todos'
         const coincideEstado = equipo.estado == estado || estado == 'todos'
+        const coincideLab = Number(equipo.laboratorio_id) == Number(lab_id) || lab_id == '-1'
 
         if(isNaN(nombre) || !nombre){ //no es un numero
             if(equipo.nombre.toLowerCase().includes(nombre.toLowerCase())){
@@ -134,7 +141,7 @@ const ocultarLoader = () => {
 }
 
 botonBusqueda.addEventListener('click', ()=>{
-    buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
+    buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value, filtroLabs.value)
 })
 
 llenarStatsEquiposFiltros()
@@ -145,7 +152,8 @@ const llenarOptionsLaboratorio = async() => {
 
     laboratorios.forEach((lab) => {
         let option = new Option(lab.nombre, lab.id)
-        laboratorio_id.appendChild(option)
+        formDatos.laboratorio_id.appendChild(option)
+        filtroLabs.appendChild(option)
     })
 }
 
