@@ -1,5 +1,4 @@
 
-
 const URL = 'http://localhost:3000'
 
 const formulario = document.getElementById('form-login')
@@ -28,6 +27,7 @@ const iniciarSesion = async (credenciales) => {
         }
 
         window.location.href = '../index.html'
+        sessionStorage.setItem('sesionActiva', 'true')
 
     } catch (error) {
         mostrarError('No se pudo conectar con el servidor')
