@@ -21,20 +21,27 @@ services:
     build: ./backend
     restart: always
     ports:
-      "3000:3000"
+      - "3000:3000"
+
+    environment:
+      DB_HOST: db
+      DB_USER: turnolab
+      DB_PASSWORD: turnolab123
+      DB_NAME: turnolab
+      DB_PORT: 5432
 
     volumes:
-      ./backend:/app
-      /app/node_modules
+      - ./backend:/app
+      - /app/node_modules
 
   fronend:
     image: python:3.11-alpine
     working_dir: /app
     ports:
-      "8000:8000"
+      - "8000:8000"
 
     volumes:
-      ./frontend:/app
+      - ./frontend:/app
 
     command: python -m http.server 8000
 
