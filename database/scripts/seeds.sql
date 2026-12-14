@@ -50,8 +50,6 @@ FROM (VALUES
   ('Tomás Silva', 'tomas.silva@example.com', 4, '08:30', '10:30', 'PC Estudiante A1', 'Laboratorio de Informática A'),
   ('Camila Torres', 'camila.torres@example.com', 5, '13:00', '15:00', 'Switch de Prácticas', 'Laboratorio de Redes'),
   ('Bruno Castro', 'bruno.castro@example.com', 7, '10:00', '12:00', 'Notebook Multimedia', 'Aula Multimedia'),
-  -- Cancelada: se superpone con la de Lucía García y no la bloquea.
-  ('Julia Ruiz', 'julia.ruiz@example.com', 1, '11:00', '13:00', 'PC Docente B', 'Laboratorio de Informática B'),
   -- Pasada: sirve para mostrar el historial.
   ('Pablo Méndez', 'pablo.mendez@example.com', -3, '10:00', '12:00', 'Notebook Multimedia', 'Aula Multimedia')
 ) AS v(solicitante, email, dias, inicio, fin, equipamiento, laboratorio)
