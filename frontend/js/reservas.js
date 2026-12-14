@@ -11,7 +11,6 @@ const filtroFecha = document.getElementById("filtro_fecha");
 
 const filtroEquipamiento = document.getElementById("filtro_equipamiento");
 
-const filtroEstado = document.getElementById("filtro_estado");
 
 const notificacion = document.getElementById("notificacion");
 let temporizadorNotificacion;
@@ -181,7 +180,6 @@ formulario.addEventListener("submit", async function (event) {
         fecha: fechaReserva,
         hora_inicio: horaInicio,
         hora_fin: horaFin,
-        estado: reservaEnEdicion ? reservaEnEdicion.estado : "pendiente",
         equipamiento_id: Number(equipamiento)
     };
 
@@ -229,7 +227,6 @@ function mostrarReservas(listaReservas) {
         <td>${reserva.hora_inicio.slice(0,5)}</td>
         <td>${reserva.hora_fin.slice(0,5)}</td>
         <td>${obtenerNombreEquipamiento(reserva.equipamiento_id)}</td>
-        <td>${reserva.estado}</td>
         <td class="acciones-reserva">
         <button class="btn-editar" onclick="editarReserva(${reserva.id})">Editar</button>
         <button class="btn-eliminar" onclick="eliminarReserva(${reserva.id})">Eliminar</button></td>
@@ -297,7 +294,6 @@ await cargarReservas();
 function filtrarReservas() {
     const fechaSeleccionada = filtroFecha.value;
     const equipamientoSeleccionado = filtroEquipamiento.value;
-    const estadoSeleccionado = filtroEstado.value;
 
     const reservasFiltradas = reservas.filter(function(reserva) {
 
@@ -308,10 +304,8 @@ function filtrarReservas() {
             !equipamientoSeleccionado ||
             String(reserva.equipamiento_id) === equipamientoSeleccionado;
 
-        const coincideEstado =
-            !estadoSeleccionado || reserva.estado === estadoSeleccionado;
 
-        return coincideFecha && coincideEquipamiento && coincideEstado;
+        return coincideFecha && coincideEquipamiento;
     });
 
     mostrarReservas(reservasFiltradas);
@@ -319,7 +313,6 @@ function filtrarReservas() {
 
 filtroFecha.addEventListener("change", filtrarReservas);
 filtroEquipamiento.addEventListener("change", filtrarReservas);
-filtroEstado.addEventListener("change", filtrarReservas);
 
 async function cargarReservas() {
     try {
