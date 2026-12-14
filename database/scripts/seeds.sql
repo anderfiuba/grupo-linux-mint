@@ -38,23 +38,23 @@ WHERE NOT EXISTS (
 -- (0 = hoy, 1 = mañana, -3 = hace tres días). Se usa la hora de Argentina para definir "hoy".
 SET LOCAL TIME ZONE 'America/Argentina/Buenos_Aires';
 
-INSERT INTO reservas (nombre_solicitante, email, fecha, hora_inicio, hora_fin, estado, equipamiento_id)
-SELECT v.solicitante, v.email, CURRENT_DATE + v.dias, v.inicio::time, v.fin::time, v.estado, e.id
+INSERT INTO reservas (nombre_solicitante, email, fecha, hora_inicio, hora_fin, equipamiento_id)
+SELECT v.solicitante, v.email, CURRENT_DATE + v.dias, v.inicio::time, v.fin::time, e.id
 FROM (VALUES
-  ('Ana Pérez', 'ana.perez@example.com', 0, '09:00', '11:00', 'confirmada', 'PC Docente A', 'Laboratorio de Informática A'),
-  ('Martín López', 'martin.lopez@example.com', 0, '18:00', '20:00', 'pendiente', 'Proyector A', 'Laboratorio de Informática A'),
-  ('Lucía García', 'lucia.garcia@example.com', 1, '10:00', '12:00', 'confirmada', 'PC Docente B', 'Laboratorio de Informática B'),
-  ('Sofía Fernández', 'sofia.fernandez@example.com', 1, '14:00', '16:00', 'confirmada', 'Router de Prácticas', 'Laboratorio de Redes'),
-  ('Diego Romero', 'diego.romero@example.com', 2, '09:00', '11:00', 'pendiente', 'Osciloscopio', 'Laboratorio de Electrónica'),
-  ('Valentina Díaz', 'valentina.diaz@example.com', 3, '15:00', '17:00', 'confirmada', 'Proyector Multimedia', 'Aula Multimedia'),
-  ('Tomás Silva', 'tomas.silva@example.com', 4, '08:30', '10:30', 'confirmada', 'PC Estudiante A1', 'Laboratorio de Informática A'),
-  ('Camila Torres', 'camila.torres@example.com', 5, '13:00', '15:00', 'pendiente', 'Switch de Prácticas', 'Laboratorio de Redes'),
-  ('Bruno Castro', 'bruno.castro@example.com', 7, '10:00', '12:00', 'confirmada', 'Notebook Multimedia', 'Aula Multimedia'),
+  ('Ana Pérez', 'ana.perez@example.com', 0, '09:00', '11:00', 'PC Docente A', 'Laboratorio de Informática A'),
+  ('Martín López', 'martin.lopez@example.com', 0, '18:00', '20:00', 'Proyector A', 'Laboratorio de Informática A'),
+  ('Lucía García', 'lucia.garcia@example.com', 1, '10:00', '12:00', 'PC Docente B', 'Laboratorio de Informática B'),
+  ('Sofía Fernández', 'sofia.fernandez@example.com', 1, '14:00', '16:00', 'Router de Prácticas', 'Laboratorio de Redes'),
+  ('Diego Romero', 'diego.romero@example.com', 2, '09:00', '11:00', 'Osciloscopio', 'Laboratorio de Electrónica'),
+  ('Valentina Díaz', 'valentina.diaz@example.com', 3, '15:00', '17:00', 'Proyector Multimedia', 'Aula Multimedia'),
+  ('Tomás Silva', 'tomas.silva@example.com', 4, '08:30', '10:30', 'PC Estudiante A1', 'Laboratorio de Informática A'),
+  ('Camila Torres', 'camila.torres@example.com', 5, '13:00', '15:00', 'Switch de Prácticas', 'Laboratorio de Redes'),
+  ('Bruno Castro', 'bruno.castro@example.com', 7, '10:00', '12:00', 'Notebook Multimedia', 'Aula Multimedia'),
   -- Cancelada: se superpone con la de Lucía García y no la bloquea.
-  ('Julia Ruiz', 'julia.ruiz@example.com', 1, '11:00', '13:00', 'cancelada', 'PC Docente B', 'Laboratorio de Informática B'),
+  ('Julia Ruiz', 'julia.ruiz@example.com', 1, '11:00', '13:00', 'PC Docente B', 'Laboratorio de Informática B'),
   -- Pasada: sirve para mostrar el historial.
-  ('Pablo Méndez', 'pablo.mendez@example.com', -3, '10:00', '12:00', 'confirmada', 'Notebook Multimedia', 'Aula Multimedia')
-) AS v(solicitante, email, dias, inicio, fin, estado, equipamiento, laboratorio)
+  ('Pablo Méndez', 'pablo.mendez@example.com', -3, '10:00', '12:00', 'Notebook Multimedia', 'Aula Multimedia')
+) AS v(solicitante, email, dias, inicio, fin, equipamiento, laboratorio)
 JOIN laboratorios l ON l.nombre = v.laboratorio
 JOIN equipamientos e ON e.laboratorio_id = l.id AND e.nombre = v.equipamiento
 -- No se compara la fecha: como cambia cada día, correrlo otro día duplicaría las reservas.

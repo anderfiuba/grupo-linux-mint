@@ -28,7 +28,6 @@ CREATE TABLE IF NOT EXISTS reservas (
     fecha DATE NOT NULL,
     hora_inicio TIME NOT NULL,
     hora_fin TIME NOT NULL,
-    estado VARCHAR(30) NOT NULL,
     equipamiento_id INTEGER NOT NULL,
     FOREIGN KEY (equipamiento_id)
         REFERENCES equipamientos(id),
