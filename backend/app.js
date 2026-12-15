@@ -4,6 +4,7 @@ import cors from "cors";
 import pool from "./pool.js";
 import equipamientosRouter from "./routes/equipamientos.js";
 import reservasRouter from "./routes/reservas.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 
@@ -12,6 +13,7 @@ app.use(express.json());
 
 app.use("/equipamientos", equipamientosRouter);
 app.use("/reservas", reservasRouter);
+app.use("/auth", authRouter);
 
 app.get("/laboratorios", async (req, res) => {
     try {

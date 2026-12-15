@@ -6,6 +6,7 @@
   <title>TurnoLab | Detalle del equipamiento</title>
   <link rel="stylesheet" href="../css/styles.css" />
   <link rel="stylesheet" href="../css/styles.css" />
+  <script src="../js/autenticacion.js"></script>
 </head>
 
 <body>
@@ -170,17 +171,22 @@
             </svg>
           </div>
 
-          <div class="detail-title">
+          <div class="detail-title equipment-field">
+              <form id='form-editar'>
+
               <p class="detail-code" >Código: <span id='codigo'></span></p>
-            <h2 id="nombre-equipo">Notebook Lenovo ThinkPad</h2>
-            <span class="status " id="estado-equipo">
-              Disponible
-            </span>
+                  <input name='nombre' id='nombre-equipo' required/>
+          </div>
+          <div class=''>
+          <select class='status' name='estado' id='estado-equipo'>
+              <option value='mantenimiento'>Mantenimiento</option>
+              <option value='disponible'>Disponible</option>
+          </select>
           </div>
 
-          <a href="#" class="btn danger" id="btn-editar">
+          <button type='button' class="btn danger" id="btn-eliminar">
             Eliminar equipo
-          </a>
+          </button>
         </div>
 
         <div class="detail-divider"></div>
@@ -197,14 +203,24 @@
             </div>
               -->
 
-            <div class="detail-field">
+            <div class="detail-field equipment-field">
               <span>Tipo</span>
-              <strong id='tipo'>Notebook</strong>
+                <select id="tipo" name="tipo" required>
+                    <option value="switch">Switch</option>
+                    <option value="computadora">Computadora</option>
+                    <option value="notebook">Notebook</option>
+                    <option value="proyector">Proyector</option>
+                    <option value="monitor">Monitor</option>
+                    <option value="periferico">Periférico</option>
+                    <option value="instrumento">Instrumento</option>
+                    <option value="audio">Audio</option>
+                    <option value="otro">Otro</option>
+                </select>
             </div>
 
-            <div class="detail-field">
+            <div class="detail-field equipment-field">
               <span>Marca</span>
-              <strong id='marca'>Lenovo</strong>
+                <input name='marca' id='marca' required/>
             </div>
 
             <!--
@@ -219,16 +235,15 @@
               <strong id='lab-id'>2</strong>
             </div>
 
-            <div class="detail-field">
+            <div class="detail-field equipment-field">
               <span>Ubicación</span>
-              <strong id='ubicacion'>ubicacion</strong>
+              <select id='ubicacion' name='laboratorio' required></select>
             </div>
 
           </div>
         </div>
 
-        <div class="detail-divider"></div>
-
+<!--
         <div class="detail-section">
           <h3>Información adicional</h3>
           <p class="detail-description">
@@ -237,15 +252,16 @@
             del equipamiento.
           </p>
         </div>
-
+-->
         <div class="detail-actions">
           <a href="equipamientos.html" class="btn secondary">
             Volver
           </a>
 
-          <a href="#" class="btn" id="btn-editar-inferior">
-            Editar equipamiento
-          </a>
+          <button type='submit' class="btn" id="btn-editar-inferior">
+            Confirmar
+          </button>
+              </form>
         </div>
 
       </section>

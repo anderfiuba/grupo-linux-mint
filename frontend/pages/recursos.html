@@ -9,6 +9,7 @@
     />
     <title>TurnoLab | Laboratorios</title>
     <link rel="stylesheet" href="../css/styles.css" />
+    <script src="../js/autenticacion.js"></script>
   </head>
   <body>
     <div class="app-shell">
@@ -124,7 +125,77 @@
               <path d="M12 5v14M5 12h14" /></svg
             >Solicitar reserva</a
           >
+
+          <button type="button" class="btn" id="btn-agregar-laboratorio">Agregar laboratorio</button>
+
         </section>
+
+        <section class="card equipment-form-card" id="form-laboratorio" hidden>
+
+          <div class="card-header">
+              <div>
+                  <h2 class="card-title" id="titulo-formulario">
+                      Nuevo laboratorio
+                  </h2>
+              </div>
+
+              <button type="button" class="close-form" id="btn-cerrar-formulario">
+                  &times;
+              </button>
+          </div>
+
+          <form id="form-datos-laboratorio">
+
+              <div class="equipment-form-grid">
+
+                  <div class="equipment-field full">
+                      <label for="nombre">Nombre</label>
+                      <input type="text" id="nombre" name="nombre" maxlength="100" required>
+                  </div>
+
+                  <div class="equipment-field">
+                      <label for="edificio">Edificio</label>
+                      <input type="text" id="edificio" name="edificio" maxlength="100" required>
+                  </div>
+
+                  <div class="equipment-field">
+                      <label for="aula">Aula</label>
+                      <input type="number" id="aula" name="aula" required>
+                  </div>
+
+                  <div class="equipment-field">
+                      <label for="capacidad">Capacidad</label>
+                      <input type="number" id="capacidad" name="capacidad" min="1" required>
+                  </div>
+
+                  <div class="equipment-field">
+                      <label for="horario_apertura">Horario de apertura</label>
+                      <input type="time" id="horario_apertura" name="horario_apertura" required>
+                  </div>
+
+                  <div class="equipment-field">
+                      <label for="horario_cierre">Horario de cierre</label>
+                      <input type="time" id="horario_cierre" name="horario_cierre" required>
+                  </div>
+
+              </div>
+
+              <div class="equipment-form-actions">
+
+                  <button type="button" class="btn secondary" id="btn-cancelar-laboratorio">
+                      Cancelar
+                  </button>
+
+                  <button type="submit" class="btn">
+                      Guardar laboratorio
+                  </button>
+
+              </div>
+
+          </form>
+
+        </section>
+
         <div class="toolbar">
           <label class="search-field"
             ><svg

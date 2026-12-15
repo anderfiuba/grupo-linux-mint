@@ -33,3 +33,9 @@ CREATE TABLE IF NOT EXISTS reservas (
         REFERENCES equipamientos(id),
     CHECK (hora_fin > hora_inicio)
 );
+
+CREATE TABLE IF NOT EXISTS usuarios (
+    id SERIAL PRIMARY KEY,
+    usuario VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL
+);

@@ -1,123 +1,169 @@
-# grupo linux mint
+# TurnoLab
 
-## Como levantar
+Sistema de gestión de laboratorios, equipamientos y reservas.
 
-### FrontEnd
+
+Proyecto académico — FIUBA | Grupo Linux Mint
+
+## Tecnologías
+
+- Frontend: HTML, CSS y JavaScript.
+- Backend: Node.js y Express.
+- Base de datos: PostgreSQL.
+- Infraestructura: Docker Compose.
+
+## Instalación y ejecución
+
+Requisitos: Docker
 
 ```bash
-cd frontend
-python3 -m http.server
+docker compose up -d --build
 ```
-para acceder: localhost:8000/
 
 ### Backend
 
-Requisitos: Docker y Node.js.
+Desde la raíz del proyecto:
 
 ```bash
-docker compose up -d   # levanta PostgreSQL y carga schema.sql + seeds.sql
-cd backend
-npm start              # API en http://localhost:3000
+docker compose up -d backend
 ```
 
-> Los scripts de `database/scripts` solo se ejecutan la primera vez que se crea el volumen.
-> Para recrear la base desde cero: `docker compose down -v` y de nuevo `docker compose up -d`.
-> **Esto borra todos los datos de la base.**
+API: http://localhost:3000
 
-Las reservas de ejemplo de `seeds.sql` usan fechas relativas al día en que se carga la base
-(hoy, mañana, los próximos días y una pasada). Para actualizarlas, hay que recrear la base.
+### Frontend
 
-#### Endpoints
+Desde la raíz del proyecto, en otra terminal:
+
+```bash
+docker compose up -d frontend
+```
+
+Aplicación: http://localhost:8000
+
+## Aclaracion
+
+La base de datos se inicializa automáticamente mediante 
+`schema.sql` y `seeds.sql` al crear el volumen.
+
+Para reiniciarla y actualizar los datos de ejemplo:
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+**Advertencia:** esta operación elimina todos los datos existentes.
+
+## Acceso administrativo
+
+Credenciales de demostración:
+
+| Usuario | Contraseña |
+|---------|------------|
+| admin   | admin      |
+
+No existe registro público de usuarios.
+
+En bases de datos existentes, aplicar las migraciones
+`crear_usuarios.sql` y `modificar_usuarios.sql`, en ese orden,
+si aún no fueron ejecutadas.
+
+Luego, registrar el administrador:
+
+```sql
+INSERT INTO usuarios (usuario, password)
+VALUES ('admin', 'admin')
+ON CONFLICT (usuario) DO UPDATE
+SET password = EXCLUDED.password;
+```
+
+La autenticación tiene fines académicos, utiliza credenciales
+en texto plano y no protege la API. No es apta para producción.
+
+## API REST
 
 | Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/laboratorios` | Lista laboratorios |
-| GET | `/equipamientos` | Lista equipamientos (filtro opcional `?laboratorio_id=1`) |
-| GET | `/equipamientos/:id` | Un equipamiento |
-| POST | `/equipamientos` | Crea un equipamiento |
-| PUT | `/equipamientos/:id` | Modifica un equipamiento |
-| DELETE | `/equipamientos/:id` | Elimina un equipamiento (si no tiene reservas) |
-| GET | `/reservas` | Lista reservas (filtros opcionales `?equipamiento_id=1&fecha=2026-11-23`) |
-| GET | `/reservas/:id` | Una reserva |
-| POST | `/reservas` | Crea una reserva |
-| PUT | `/reservas/:id` | Modifica una reserva |
-| DELETE | `/reservas/:id` | Elimina una reserva |
+|--------|------|-------------|
+| POST | `/auth/login` | Iniciar sesión |
+| GET | `/laboratorios` | Listar laboratorios |
+| GET | `/equipamientos` | Listar equipamientos |
+| GET | `/equipamientos/:id` | Obtener equipamiento |
+| POST | `/equipamientos` | Crear equipamiento |
+| PUT | `/equipamientos/:id` | Actualizar equipamiento |
+| DELETE | `/equipamientos/:id` | Eliminar equipamiento |
+| GET | `/reservas` | Listar reservas |
+| GET | `/reservas/:id` | Obtener reserva |
+| POST | `/reservas` | Crear reserva |
+| PUT | `/reservas/:id` | Actualizar reserva |
+| DELETE | `/reservas/:id` | Eliminar reserva |
 
-Ejemplo de equipamiento (`marca` es opcional; `estado`: `disponible` o `mantenimiento`):
+### Filtros disponibles
 
-```json
-{
-  "nombre": "Proyector A",
-  "tipo": "Proyector",
-  "marca": "Epson",
-  "estado": "disponible",
-  "laboratorio_id": 1
-}
-```
+- Equipamientos: `?laboratorio_id=1`
+- Reservas: `?equipamiento_id=1&fecha=2026-12-15`
 
-Ejemplo de reserva (`estado` es opcional: `pendiente` por defecto, `confirmada` o `cancelada`):
+### Códigos HTTP
 
-```json
-{
-  "nombre_solicitante": "Ana Pérez",
-  "email": "ana@example.com",
-  "fecha": "2026-11-23",
-  "hora_inicio": "09:00",
-  "hora_fin": "11:00",
-  "equipamiento_id": 1
-}
-```
+| Código | Descripción |
+|--------|-------------|
+| 200 | Operación exitosa |
+| 201 | Recurso creado |
+| 400 | Solicitud inválida |
+| 401 | Credenciales incorrectas |
+| 404 | Recurso no encontrado |
+| 409 | Conflicto con las reglas de negocio |
+| 500 | Error interno del servidor |
 
-Reglas de las reservas: el equipamiento tiene que existir y no estar en mantenimiento,
-el horario tiene que estar dentro del horario del laboratorio y no puede superponerse
-con otra reserva no cancelada del mismo equipamiento en la misma fecha.
-Las reservas canceladas no ocupan el equipo.
+## Reglas de negocio
 
-No se puede crear una reserva en una fecha anterior a hoy, ni cambiar la fecha o el horario de una
-reserva si queda en una fecha pasada. Una reserva vieja sí se puede cancelar.
+- Los laboratorios tienen una capacidad máxima de equipamientos.
+- No se pueden eliminar equipamientos con reservas asociadas.
+- No se pueden reservar equipamientos en mantenimiento.
+- Las reservas deben respetar el horario del laboratorio.
+- No se permiten reservas superpuestas ni nuevas reservas en fechas pasadas.
+- No se pueden reprogramar reservas a fechas pasadas.
+- Las reservas canceladas no ocupan equipamientos.
+- Las reservas pasadas pueden cancelarse.
 
-Regla de los equipamientos: un laboratorio no puede tener más equipamientos que su `capacidad`.
-Se revisa al crear un equipamiento y al moverlo a otro laboratorio.
+## Pruebas automatizadas
 
-#### Códigos de respuesta
+### Tests de backend
 
-| Código | Cuándo |
-|---|---|
-| 200 | Consulta, modificación o borrado correcto |
-| 201 | Creación correcta |
-| 400 | Datos o id inválidos, laboratorio/equipamiento inexistente, horario fuera del laboratorio, reserva en una fecha pasada. Responde `{ "error": "...", "detalles": [...] }` |
-| 404 | El equipamiento o la reserva no existe |
-| 409 | Reserva superpuesta, equipamiento en mantenimiento, laboratorio con la capacidad completa, o equipamiento con reservas al intentar borrarlo |
-| 500 | Error inesperado del servidor |
-
-#### Tests
-
-Los tests usan el runner nativo de Node (`node:test`) y simulan la base de datos,
-así que no hace falta tener Docker levantado:
+Utilizan `node:test` y no requieren PostgreSQL en ejecución.
 
 ```bash
 cd backend
 npm test
 ```
 
-Los tests de integridad (claves foráneas, restricciones `CHECK` y datos de ejemplo) necesitan un
-PostgreSQL real. Solo corren si existe la variable `TEST_DATABASE_URL`; si no, se saltean.
-Trabajan en un esquema aparte y deshacen todo al final, así que no modifican los datos.
+### Tests de integración con PostgreSQL
 
-En Linux:
+Desde la raíz del proyecto:
 
 ```bash
 docker compose up -d
 cd backend
+```
+
+**Linux:**
+
+```bash
 TEST_DATABASE_URL=postgres://turnolab:turnolab123@localhost:5432/turnolab npm run test:db
 ```
 
-En Windows (PowerShell):
+**Windows (PowerShell):**
 
 ```powershell
-docker compose up -d
-cd backend
 $env:TEST_DATABASE_URL = "postgres://turnolab:turnolab123@localhost:5432/turnolab"
 npm run test:db
 ```
 
+Las pruebas utilizan un esquema independiente y no modifican
+los datos de la aplicación.
+
+## Integrantes
+
+- Anderson Cavalcante Brayner
+- Justo Ramos Mejía
+- Martín Alejandro Salguero
+- Violeta Piñeiro Campana

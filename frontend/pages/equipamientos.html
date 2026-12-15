@@ -9,6 +9,7 @@
     />
     <title>TurnoLab | Equipamientos</title>
     <link rel="stylesheet" href="../css/styles.css" />
+    <script src="../js/autenticacion.js"></script>
   </head>
   <body>
       <dialog class='card' id='loader'>
@@ -168,6 +169,7 @@
                 <label for="tipo">Tipo</label>
                 <select id="tipo" name="tipo" required>
                     <option value="">Seleccionar tipo</option>
+                    <option value="switch">Switch</option>
                     <option value="computadora">Computadora</option>
                     <option value="notebook">Notebook</option>
                     <option value="proyector">Proyector</option>
@@ -321,6 +323,10 @@
             <option value='todos'>Todos los estados</option>
             <option value='disponible'>Disponible</option>
             <option value='mantenimiento'>Mantenimiento</option>
+          </select>
+          <select class="filter-select" aria-label="Filtrar por laboratorio" 
+              id="filtro-laboratorio">
+              <option value='-1'>Todos los laboratorios</option>
           </select>
           <button class="btn" type="button" id='boton-busqueda'>
             <svg
