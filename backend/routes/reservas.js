@@ -55,9 +55,6 @@ async function verificarReglas(reserva, idExcluido = null) {
     const { estado, horario_apertura, horario_cierre } = equipo.rows[0];
 
     // Una reserva cancelada no ocupa el equipo, así que no se bloquea.
-    if (reserva.estado === "cancelada") {
-        return null;
-    }
 
     if (estado === "mantenimiento") {
         return {
@@ -87,7 +84,6 @@ async function verificarReglas(reserva, idExcluido = null) {
          FROM reservas
          WHERE equipamiento_id = $1
            AND fecha = $2
-           AND estado <> 'cancelada'
            AND hora_inicio < $4
            AND hora_fin > $3
            AND ($5::int IS NULL OR id <> $5)
@@ -122,7 +118,6 @@ function normalizarReserva(datos) {
         fecha: datos.fecha,
         hora_inicio: datos.hora_inicio,
         hora_fin: datos.hora_fin,
-        estado: datos.estado ?? "pendiente",
         equipamiento_id: parsearId(datos.equipamiento_id)
     };
 }
@@ -212,8 +207,8 @@ router.post("/", async (req, res) => {
 
         const resultado = await pool.query(
             `INSERT INTO reservas
-             (nombre_solicitante, email, fecha, hora_inicio, hora_fin, estado, equipamiento_id)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             (nombre_solicitante, email, fecha, hora_inicio, hora_fin, equipamiento_id)
+             VALUES ($1, $2, $3, $4, $5, $6)
              RETURNING *`,
             [
                 reserva.nombre_solicitante,
@@ -221,7 +216,6 @@ router.post("/", async (req, res) => {
                 reserva.fecha,
                 reserva.hora_inicio,
                 reserva.hora_fin,
-                reserva.estado,
                 reserva.equipamiento_id
             ]
         );
@@ -277,9 +271,8 @@ router.put("/:id", async (req, res) => {
                  fecha = $3,
                  hora_inicio = $4,
                  hora_fin = $5,
-                 estado = $6,
-                 equipamiento_id = $7
-             WHERE id = $8
+                 equipamiento_id = $6
+             WHERE id = $7
              RETURNING *`,
             [
                 reserva.nombre_solicitante,
@@ -287,7 +280,6 @@ router.put("/:id", async (req, res) => {
                 reserva.fecha,
                 reserva.hora_inicio,
                 reserva.hora_fin,
-                reserva.estado,
                 reserva.equipamiento_id,
                 id
             ]

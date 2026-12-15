@@ -106,23 +106,6 @@ describe("GET /reservas/:id", () => {
 });
 
 describe("POST /reservas", () => {
-    it("crea la reserva con estado 'pendiente' por defecto", async (t) => {
-        const consultas = simularBase(t, baseReservas());
-        const { status, datos } = await pedir(`${url}/reservas`, "POST", nueva);
-        assert.equal(status, 201);
-        assert.equal(datos.estado, "pendiente");
-        const insert = consultaDe(consultas, "INSERT");
-        assert.deepEqual(insert.params, [
-            "Ana Pérez", "ana@example.com", FECHA, "09:00", "11:00", "pendiente", 1
-        ]);
-    });
-
-    it("respeta el estado enviado", async (t) => {
-        simularBase(t, baseReservas());
-        const { status, datos } = await pedir(`${url}/reservas`, "POST", { ...nueva, estado: "confirmada" });
-        assert.equal(status, 201);
-        assert.equal(datos.estado, "confirmada");
-    });
 
     it("responde 400 con detalles si el cuerpo es inválido", async (t) => {
         const consultas = simularBase(t, baseReservas());
@@ -253,16 +236,6 @@ describe("Reservas en fechas pasadas", () => {
         assert.equal(status, 400);
     });
 
-    it("PUT permite cancelar una reserva vieja sin cambiar fecha ni horario", async (t) => {
-        simularBase(t, baseReservas({ anterior: { fecha: AYER } }));
-        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", {
-            ...nueva,
-            fecha: AYER,
-            estado: "cancelada"
-        });
-        assert.equal(status, 200);
-        assert.equal(datos.estado, "cancelada");
-    });
 });
 
 describe("PUT /reservas/:id", () => {
@@ -309,13 +282,6 @@ describe("PUT /reservas/:id", () => {
         assert.equal(status, 400);
     });
 
-    it("permite cancelar aunque el equipo esté en mantenimiento", async (t) => {
-        simularBase(t, baseReservas({
-            equipo: { ...equipoDisponible, estado: "mantenimiento" }
-        }));
-        const { status } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, estado: "cancelada" });
-        assert.equal(status, 200);
-    });
 });
 
 describe("Casos límite de reservas", () => {
@@ -343,12 +309,6 @@ describe("Casos límite de reservas", () => {
         });
     }
 
-    it("PUT responde 409 al reactivar una cancelada que choca con otra", async (t) => {
-        const consultas = simularBase(t, baseReservas({ superpuestas: [otra] }));
-        const { status } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, estado: "pendiente" });
-        assert.equal(status, 409);
-        assert.equal(consultaDe(consultas, "UPDATE"), undefined);
-    });
 
     it("POST responde 400 con el 29 de febrero de un año no bisiesto", async (t) => {
         simularBase(t, baseReservas());

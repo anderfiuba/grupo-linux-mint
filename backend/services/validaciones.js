@@ -2,7 +2,6 @@
 // Si la lista está vacía, los datos son válidos.
 
 export const ESTADOS_EQUIPAMIENTO = ["disponible", "mantenimiento"];
-export const ESTADOS_RESERVA = ["pendiente", "confirmada", "cancelada"];
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const REGEX_FECHA = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -130,11 +129,6 @@ export function validarReserva(datos) {
     if (inicio !== null && fin !== null && fin <= inicio) {
         errores.push("hora_fin debe ser posterior a hora_inicio");
     }
-
-    if (datos.estado !== undefined && !ESTADOS_RESERVA.includes(datos.estado)) {
-        errores.push(`estado debe ser uno de: ${ESTADOS_RESERVA.join(", ")}`);
-    }
-
     if (parsearId(datos.equipamiento_id) === null) {
         errores.push("equipamiento_id debe ser un entero positivo");
     }

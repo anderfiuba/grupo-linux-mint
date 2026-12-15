@@ -76,8 +76,8 @@ if (!URL_BASE) {
 
         const INSERTAR_RESERVA = `
             INSERT INTO reservas
-            (nombre_solicitante, email, fecha, hora_inicio, hora_fin, estado, equipamiento_id)
-            VALUES ('Prueba', 'prueba@example.com', CURRENT_DATE, $1, $2, 'pendiente', $3)`;
+            (nombre_solicitante, email, fecha, hora_inicio, hora_fin, equipamiento_id)
+            VALUES ('Prueba', 'prueba@example.com', CURRENT_DATE, $1, $2, $3)`;
 
         it("rechaza un equipamiento con un laboratorio inexistente", async () => {
             await debeFallar(
@@ -126,8 +126,7 @@ if (!URL_BASE) {
                  AND b.fecha = a.fecha
                  AND b.id > a.id
                  AND a.hora_inicio < b.hora_fin
-                 AND a.hora_fin > b.hora_inicio
-                WHERE a.estado <> 'cancelada' AND b.estado <> 'cancelada'`);
+                 AND a.hora_fin > b.hora_inicio`);
             assert.deepEqual(superpuestas, []);
         });
 
