@@ -2,6 +2,13 @@ services:
   db:
     image: postgres:18.7
     container_name: turnolab_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s   
+
     restart: unless-stopped
 
     environment:
@@ -33,6 +40,10 @@ services:
     volumes:
       - ./backend:/app
       - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
 
   fronend:
     image: python:3.11-alpine
