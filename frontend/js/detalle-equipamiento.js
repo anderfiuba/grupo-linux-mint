@@ -80,10 +80,6 @@ const insertarDatos = (equipo, lab_name) => {
 
 const editarEquipo = async(equipo)=> {
     try{
-        const confirmacion =confirm("quieres editar este equipaminto?")
-        if(!confirmacion){
-            return
-        }
         let respuesta = await fetch(`${URL}/equipamientos/${id}`, {
             method: 'PUT',
             headers: {
