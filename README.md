@@ -2,6 +2,8 @@
 
 ## Como levantar
 
+Requisitos: Docker
+
 ```bash
 docker compose up -d --build
 ```
@@ -14,8 +16,6 @@ docker compose up -d frontend
 para acceder: localhost:8000/
 
 ### Backend
-
-Requisitos: Docker y Node.js.
 
 ```bash
 docker compose up -d backend  # levanta PostgreSQL y carga schema.sql + seeds.sql
