@@ -2,6 +2,7 @@
 
 Sistema de gestión de laboratorios, equipamientos y reservas.
 
+
 Proyecto académico — FIUBA | Grupo Linux Mint
 
 ## Tecnologías
@@ -13,17 +14,18 @@ Proyecto académico — FIUBA | Grupo Linux Mint
 
 ## Instalación y ejecución
 
-Requisitos: Docker, Node.js y Python 3.
+Requisitos: Docker
+
+```bash
+docker compose up -d --build
+```
 
 ### Backend
 
 Desde la raíz del proyecto:
 
 ```bash
-docker compose up -d
-cd backend
-npm install
-npm start
+docker compose up -d backend
 ```
 
 API: http://localhost:3000
@@ -33,13 +35,12 @@ API: http://localhost:3000
 Desde la raíz del proyecto, en otra terminal:
 
 ```bash
-cd frontend
-python3 -m http.server
+docker compose up -d frontend
 ```
 
 Aplicación: http://localhost:8000
 
-### Base de datos
+## Aclaracion
 
 La base de datos se inicializa automáticamente mediante 
 `schema.sql` y `seeds.sql` al crear el volumen.
