@@ -7,11 +7,15 @@ const btnCancelar = document.getElementById("btn-cancelar-equipo");
 const formulario = document.getElementById("form-equipo");
 const formDatos = document.getElementById("form-agregar-equipo");
 
+const selectLabs = document.getElementById('laboratorio_id')
+
 const tablaEquipos = document.getElementById('tabla-equipos')
 const busqueda = document.getElementById('busqueda')
 const botonBusqueda = document.getElementById('boton-busqueda')
 const filtroTipo = document.getElementById('filtro-tipo')
 const filtroEstado = document.getElementById('filtro-estado')
+const filtroLabs = document.getElementById('filtro-laboratorio')
+
 
 let data;
 
@@ -95,12 +99,13 @@ const agregarFiltroTipos = (tipo) => {
     filtroTipo.appendChild(option)
 }
 
-const buscarFiltros = async (nombre, tipo, estado) =>  {
+const buscarFiltros = async (nombre, tipo, estado, lab_id) =>  {
     tablaEquipos.innerHTML = ''
     data.forEach((equipo) => {
         let coincideNombreId = false
         const coincideTipo = equipo.tipo == tipo || tipo == 'todos'
         const coincideEstado = equipo.estado == estado || estado == 'todos'
+        const coincideLab = Number(equipo.laboratorio_id) == Number(lab_id) || lab_id == '-1'
 
         if(isNaN(nombre) || !nombre){ //no es un numero
             if(equipo.nombre.toLowerCase().includes(nombre.toLowerCase())){
@@ -111,7 +116,7 @@ const buscarFiltros = async (nombre, tipo, estado) =>  {
             coincideNombreId = true
         }
 
-        if(coincideTipo && coincideEstado && coincideNombreId){
+        if(coincideTipo && coincideEstado && coincideNombreId && coincideLab){
             insertarEquipo(equipo)
         }
     })
@@ -134,7 +139,7 @@ const ocultarLoader = () => {
 }
 
 botonBusqueda.addEventListener('click', ()=>{
-    buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value)
+    buscarFiltros(busqueda.value, filtroTipo.value, filtroEstado.value, filtroLabs.value)
 })
 
 busqueda.addEventListener('keyup', (e) => {
@@ -148,8 +153,10 @@ const llenarOptionsLaboratorio = async() => {
     laboratorios = await laboratorios.json()
 
     laboratorios.forEach((lab) => {
-        let option = new Option(lab.nombre, lab.id)
-        laboratorio_id.appendChild(option)
+        const option_a = new Option(lab.nombre, lab.id)
+        filtroLabs.appendChild(option_a)
+        const option_b = new Option(lab.nombre, lab.id)
+        selectLabs.appendChild(option_b)
     })
 }
 
@@ -168,6 +175,7 @@ const crearEquipo = async (equipo) => {
     datos = await datos.json()
 
     insertarEquipo(datos)
+    data.push(equipo)
     ocultarFormulario()
     llenarStatsEquiposFiltros()
     ocultarLoader()
