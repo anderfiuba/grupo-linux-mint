@@ -7,4 +7,4 @@ run npm install
 copy . .
 
 expose 3000
-cmd ["npm", "run"]
+cmd ["npm", "start"]
