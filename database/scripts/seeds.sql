@@ -63,6 +63,11 @@ WHERE NOT EXISTS (
   WHERE r.email = v.email AND r.equipamiento_id = e.id
 );
 
+INSERT INTO usuarios (usuario, password)
+VALUES ('admin', 'admin')
+ON CONFLICT (usuario) DO UPDATE
+SET password = EXCLUDED.password;
+
 COMMIT;
 
 -- Verificación de cantidad de registros:
