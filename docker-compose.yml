@@ -45,7 +45,7 @@ services:
         condition: service_healthy
         restart: true
 
-  fronend:
+  frontend:
     image: python:3.11-alpine
     working_dir: /app
     ports:
