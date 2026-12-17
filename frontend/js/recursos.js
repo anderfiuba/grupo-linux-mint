@@ -14,6 +14,37 @@ const formDatos = document.getElementById('form-datos-laboratorio')
 let laboratorios = []
 let laboratorioEditado = null
 
+const cargarHorarios = () => {
+    const apertura = formDatos.horario_apertura
+    const cierre = formDatos.horario_cierre
+
+    for (let hora = 8; hora <= 22; hora++) {
+        const horario = `${String(hora).padStart(2, '0')}:00`
+
+        apertura.add(new Option(horario, horario))
+        cierre.add(new Option(horario, horario))
+    }
+}
+
+const actualizarHorariosCierre = () => {
+    const apertura = formDatos.horario_apertura.value
+    const cierre = formDatos.horario_cierre
+
+    cierre.innerHTML = '<option value="">Seleccionar horario</option>'
+
+    for (let hora = 8; hora <= 22; hora++) {
+        const horario = `${String(hora).padStart(2, '0')}:00`
+
+        if (!apertura || horario > apertura) {
+            cierre.add(new Option(horario, horario))
+        }
+    }
+}
+formDatos.horario_apertura.addEventListener(
+    'change',
+    actualizarHorariosCierre
+)
+
 const tituloFormulario = document.getElementById('titulo-formulario')
 
 const insertarRecurso = (id, nombre, direccion, capacidad) => {
@@ -190,6 +221,8 @@ const editarLaboratorio = async (id) => {
         formDatos.horario_apertura.value =
             laboratorio.horario_apertura.slice(0, 5)
 
+            actualizarHorariosCierre()
+
         formDatos.horario_cierre.value =
             laboratorio.horario_cierre.slice(0, 5)
 
@@ -329,6 +362,8 @@ formDatos.addEventListener('submit', async (event) => {
     }
 })
 
+cargarHorarios()
+actualizarHorariosCierre()
 rellenarRecursos()
 
 
