@@ -36,7 +36,7 @@ const equipoDisponible = {
 function baseReservas({ equipo = equipoDisponible, superpuestas = [], existe = true, anterior = {} } = {}) {
     return (sql, params) => {
         if (sql.includes("FROM equipamientos e")) return equipo ? [equipo] : [];
-        if (sql.includes("estado <> 'cancelada'")) {
+        if (sql.includes("FROM reservas") && sql.includes("hora_inicio <")) {
             return typeof superpuestas === "function" ? superpuestas(params) : superpuestas;
         }
         if (sql.includes("to_char(fecha")) {
@@ -44,8 +44,8 @@ function baseReservas({ equipo = equipoDisponible, superpuestas = [], existe = t
                 ? [{ id: params[0], fecha: FECHA, hora_inicio: "09:00:00", hora_fin: "11:00:00", ...anterior }]
                 : [];
         }
-        if (sql.includes("INSERT")) return [{ id: 50, ...nueva, estado: params[5] }];
-        if (sql.includes("UPDATE")) return [{ id: params[7], estado: params[5] }];
+        if (sql.includes("INSERT")) return [{ id: 50, ...nueva}];
+        if (sql.includes("UPDATE")) return [{ id: params[6],  ...nueva, hora_fin: params[4]}];
         return [];
     };
 }
@@ -176,19 +176,10 @@ describe("POST /reservas", () => {
         assert.match(datos.detalles[0], /reserva 3/);
 
         // La consulta compara nuevo_inicio < fin_existente y nuevo_fin > inicio_existente.
-        const consulta = consultaDe(consultas, "estado <> 'cancelada'");
+        const consulta = consultaDe(consultas, "hora_inicio < $4");
         assert.match(consulta.sql, /hora_inicio < \$4/);
         assert.match(consulta.sql, /hora_fin > \$3/);
         assert.deepEqual(consulta.params, [1, FECHA, "09:00", "11:00", null]);
-    });
-
-    it("una reserva cancelada no bloquea ni se bloquea", async (t) => {
-        const consultas = simularBase(t, baseReservas({
-            superpuestas: [{ id: 3, hora_inicio: "10:00:00", hora_fin: "12:00:00" }]
-        }));
-        const { status } = await pedir(`${url}/reservas`, "POST", { ...nueva, estado: "cancelada" });
-        assert.equal(status, 201);
-        assert.equal(consultaDe(consultas, "estado <> 'cancelada'"), undefined);
     });
 
     it("responde 500 si falla la base", async (t) => {
@@ -241,16 +232,16 @@ describe("Reservas en fechas pasadas", () => {
 describe("PUT /reservas/:id", () => {
     it("modifica la reserva", async (t) => {
         simularBase(t, baseReservas());
-        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, estado: "confirmada" });
+        const { status, datos } = await pedir(`${url}/reservas/8`, "PUT", { ...nueva, hora_fin: "12:00" });
         assert.equal(status, 200);
         assert.equal(datos.id, 8);
-        assert.equal(datos.estado, "confirmada");
+        assert.equal(datos.hora_fin, "12:00");
     });
 
     it("excluye la propia reserva al buscar superposiciones", async (t) => {
         const consultas = simularBase(t, baseReservas());
         await pedir(`${url}/reservas/8`, "PUT", nueva);
-        const consulta = consultaDe(consultas, "estado <> 'cancelada'");
+        const consulta = consultaDe(consultas, "hora_inicio < $4");
         assert.match(consulta.sql, /id <> \$5/);
         assert.equal(consulta.params[4], 8);
     });
