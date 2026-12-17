@@ -4,62 +4,109 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TurnoLab - Reservas</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="../css/reservas.css">
+    <script src="../js/autenticacion.js"></script>
 </head>
 <body>
     
-    <header>
-    <h1>Reservas</h1>
-    </header>
+    
+<header class="topbar">
+  <a class="brand" href="../index.html">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" fill="none" width="22" height="22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="5" width="16" height="15" rx="3"/>
+        <path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/>
+      </svg>
+    </span>
+    <span class="brand-name">turno<span>lab</span></span>
+  </a>
+
+  <nav class="main-nav" aria-label="Navegación principal">
+    <a class="nav-link" href="../index.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/>
+      </svg>Inicio
+    </a>
+
+    <a class="nav-link" href="recursos.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="4" width="18" height="16" rx="2"/>
+        <path d="M8 8h8M8 12h8M8 16h4"/>
+      </svg>Laboratorios
+    </a>
+
+    <a class="nav-link active" href="reservas.html" aria-current="page">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M16 3v4M8 3v4M3 10h18"/>
+        <path d="m8 15 2 2 5-5"/>
+      </svg>Reservas
+    </a>
+
+    <a class="nav-link" href="equipamientos.html">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 3 4 7v10l8 4 8-4V7z"/>
+        <path d="m4 7 8 4 8-4M12 11v10"/>
+      </svg>Equipamientos
+    </a>
+  </nav>
+
+  <div class="user-area">
+    <div class="user-copy">
+      <strong>Panel de gestión</strong>
+      <span>Facultad</span>
+    </div>
+    <div class="avatar">AD</div>
+  </div>
+</header>
+
 
     <main>
         <section id="formulario-reserva">
-            
+            <div id="notificacion" class="notificacion" hidden></div>
             <form id="form-reserva">
-                <h2>Nueva Reserva</h2>
+                <h2 id="titulo-formulario">Nueva Reserva</h2>
                 <label for="nombre_solicitante">Nombre completo del solicitante:</label>
                 <input type="text" id="nombre_solicitante" name="nombre" required>
-                <br>
+        
                 <label for="email_solicitante">Email: </label>
                 <input type="email" id="email_solicitante" name="email" required>
-                <br>
                 <label for="fecha_reserva">Fecha de la reserva:</label>
                 <input type="date" id="fecha_reserva" name="fecha" required>
-                <br>
 
                 <label for="hora_inicio">Hora de inicio:</label>
-                <input type="time" id="hora_inicio" name="hora_inicio" required>
-                <br>
-
+                <select id="hora_inicio" name="hora_inicio" required>
+                  <option value="">Seleccioná un horario</option>
+                </select>
+                
                 <label for="hora_fin">Hora de finalizacion: </label>
-                <input type="time" id="hora_fin" name="hora_fin" required>
-                <br>
-                <legend>Recurso a reservar</legend>
-                <label for="equipamientos">Equipamiento:</label>
+                <select id="hora_fin" name="hora_fin" required>
+                  <option value="">Seleccioná un horario</option>
+                </select>
+                
+                <h2>Recurso a reservar</h2>
+                <label for="equipamiento">Equipamiento:</label>
                 <select id="equipamiento" name="equipamiento_id" required>
                     <option value="">Seleccione un equipamiento</option>
                 </select>
                 
-                <br>
                 <button type="submit" id="confirmar_reserva">Confirmar reserva</button>
-                
+                <button type="button" id="cancelar_edicion" hidden>Cancelar edición</button>
             </form>
 
         </section>
         <section id="filtros_reservas">
             <h2>Filtrar reservas</h2>
+            
             <label for="filtro_fecha">Fecha:</label>
             <input type="date" id="filtro_fecha">
 
             <label for="filtro_equipamiento">Equipamiento:</label>
             <select id="filtro_equipamiento">
-                <option value="1"></option>
-                <option value="2"></option>
-            <label for ="filtro_estado">Estado:</label>
-            <select id="filtro_estado">
-                <option value="pendiente">Pendiente</option>
-                <option value="confirmada">Confirmada</option>
-                <option value="cancelada">Cancelada</option>
-                </select>
+                <option value="">Todos</option>
+            </select>
+            
         </section>
         <section id="lista_reservas">
             <h2>Lista de reservas</h2>
@@ -72,16 +119,17 @@
                         <th>Hora de inicio</th>
                         <th>Hora de finalización</th>
                         <th>Equipamiento</th>
-                        <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
 
                 </tbody>
             </table>
+        </section>
     </main>
-    
-        
-    </form>
+    <script src="../js/reservas.js"></script>
+<footer class="footer"><strong>TurnoLab</strong> · Gestión de recursos universitarios · 2026</footer>
 </body>
+
 </html>

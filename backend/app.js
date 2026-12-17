@@ -2,11 +2,18 @@
 import express from "express";
 import cors from "cors";
 import pool from "./pool.js";
+import equipamientosRouter from "./routes/equipamientos.js";
+import reservasRouter from "./routes/reservas.js";
+import authRouter from "./routes/auth.js";
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+app.use("/equipamientos", equipamientosRouter);
+app.use("/reservas", reservasRouter);
+app.use("/auth", authRouter);
 
 app.get("/laboratorios", async (req, res) => {
     try {
@@ -21,10 +28,6 @@ app.get("/laboratorios", async (req, res) => {
             error: "Error al obtener laboratorios"
         });
     }
-});
-
-app.listen(3000, () => {
-    console.log("Servidor funcionando en puerto 3000");
 });
 
 
@@ -58,7 +61,7 @@ app.post("/laboratorios", async (req, res) => {
         const {
             nombre,
             edificio,
-            piso,
+            aula,
             capacidad,
             horario_apertura,
             horario_cierre
@@ -66,12 +69,12 @@ app.post("/laboratorios", async (req, res) => {
 
         const resultado = await pool.query(
             `INSERT INTO laboratorios
-            (nombre, edificio, piso, capacidad,
+            (nombre, edificio, aula, capacidad,
              horario_apertura, horario_cierre)
             VALUES ($1, $2, $3, $4, $5, $6)
             RETURNING *`,
             [
-                nombre, edificio, piso, capacidad,
+                nombre, edificio, aula, capacidad,
                 horario_apertura, horario_cierre
             ]
         );
@@ -93,7 +96,7 @@ app.put("/laboratorios/:id", async (req, res) => {
         const {
             nombre,
             edificio,
-            piso,
+            aula,
             capacidad,
             horario_apertura,
             horario_cierre
@@ -103,14 +106,14 @@ app.put("/laboratorios/:id", async (req, res) => {
             `UPDATE laboratorios
              SET nombre = $1,
                  edificio = $2,
-                 piso = $3,
+                 aula = $3,
                  capacidad = $4,
                  horario_apertura = $5,
                  horario_cierre = $6
              WHERE id = $7
              RETURNING *`,
             [
-                nombre, edificio, piso, capacidad,
+                nombre, edificio, aula, capacidad,
                 horario_apertura, horario_cierre, id
             ]
         );
@@ -156,4 +159,25 @@ app.delete("/laboratorios/:id", async (req, res) => {
         });
     }
 });
+
+// Si el cuerpo no es un JSON válido, responder 400 en JSON en vez de una página de error.
+app.use((error, req, res, next) => {
+    if (error.type === "entity.parse.failed") {
+        return res.status(400).json({
+            error: "Datos inválidos",
+            detalles: ["El cuerpo de la solicitud no es un JSON válido"]
+        });
+    }
+    console.error(error);
+    res.status(500).json({ error: "Error interno del servidor" });
+});
+
+// En los tests importamos app sin levantar el servidor.
+if (process.env.NODE_ENV !== "test") {
+    app.listen(3000, () => {
+        console.log("Servidor funcionando en puerto 3000");
+    });
+}
+
+export default app;
 

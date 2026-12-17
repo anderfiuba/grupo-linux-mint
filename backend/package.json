@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node app.js",
-    "dev": "node --watch app.js"
+    "dev": "node --watch app.js",
+    "test": "node --test ../tests/backend/*.test.js",
+    "test:db": "node --test ../tests/backend/integridad-db.test.js"
   },
   "keywords": [],
   "author": "",

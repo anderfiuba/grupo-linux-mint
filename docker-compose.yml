@@ -1,7 +1,14 @@
 services:
-  postgres:
+  db:
     image: postgres:18.7
     container_name: turnolab_db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s   
+
     restart: unless-stopped
 
     environment:
@@ -14,6 +21,40 @@ services:
 
     volumes:
       - datos_turnolab:/var/lib/postgresql/
+      - ./database/scripts/schema.sql:/docker-entrypoint-initdb.d/01-schemas.sql:ro
+      - ./database/scripts/seeds.sql:/docker-entrypoint-initdb.d/02-seeds.sql:ro
+  
+  backend:
+    build: ./backend
+    restart: always
+    ports:
+      - "3000:3000"
+
+    environment:
+      DB_HOST: db
+      DB_USER: turnolab
+      DB_PASSWORD: turnolab123
+      DB_NAME: turnolab
+      DB_PORT: 5432
+
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+        restart: true
+
+  fronend:
+    image: python:3.11-alpine
+    working_dir: /app
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - ./frontend:/app
+
+    command: python -m http.server 8000
 
 volumes:
   datos_turnolab:
