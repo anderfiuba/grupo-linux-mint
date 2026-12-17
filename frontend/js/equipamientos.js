@@ -25,9 +25,15 @@ const rellenarStat = (id_label, value) => {
 }
 
 const llenarStatsEquiposFiltros = async () => {
-    data = await fetch(`${URL}/equipamientos`)
-    data = await data.json()
+    try {
 
+    data = await fetch(`${URL}/equipamientos`)
+
+    if(!data.ok){
+        console.log(data);
+        throw new Error(data.mensaje)
+    }
+    data = await data.json()
     let tipos = []
     let operativos = 0;
 
@@ -45,6 +51,11 @@ const llenarStatsEquiposFiltros = async () => {
     })
     rellenarStat('label-stats-totales', data.length)
     rellenarStat('label-stats-operativos', operativos)
+    }
+
+    catch(e){
+        console.error(e)
+    }
 }
 
 const insertarEquipo = (equipo) =>{
@@ -99,7 +110,7 @@ const agregarFiltroTipos = (tipo) => {
     filtroTipo.appendChild(option)
 }
 
-const buscarFiltros = async (nombre, tipo, estado, lab_id) =>  {
+const buscarFiltros = (nombre, tipo, estado, lab_id) =>  {
     tablaEquipos.innerHTML = ''
     data.forEach((equipo) => {
         let coincideNombreId = false
@@ -149,20 +160,31 @@ busqueda.addEventListener('keyup', (e) => {
 llenarStatsEquiposFiltros()
 
 const llenarOptionsLaboratorio = async() => {
-    let laboratorios = await fetch(`${URL}/laboratorios`)
-    laboratorios = await laboratorios.json()
+    try {
 
+    let laboratorios = await fetch(`${URL}/laboratorios`)
+
+    if(!laboratorios.ok){
+        throw new Error(laboratorios.mensaje)
+    }
+    laboratorios = await laboratorios.json()
     laboratorios.forEach((lab) => {
         const option_a = new Option(lab.nombre, lab.id)
         filtroLabs.appendChild(option_a)
         const option_b = new Option(lab.nombre, lab.id)
         selectLabs.appendChild(option_b)
     })
+    }
+    catch (e){
+        console.error(e)
+    }
 }
 
 llenarOptionsLaboratorio()
 
 const crearEquipo = async (equipo) => {
+    try {
+
     mostrarLoader()
     let datos = await fetch(`${URL}/equipamientos`, {
         method: 'POST',
@@ -174,11 +196,19 @@ const crearEquipo = async (equipo) => {
 
     datos = await datos.json()
 
+    if (!datos.ok) {
+        throw new Error(datos.mensaje);
+    }
+
     insertarEquipo(datos)
     data.push(equipo)
     ocultarFormulario()
     llenarStatsEquiposFiltros()
     ocultarLoader()
+    }
+    catch (e){
+        console.error(e)
+    }
 }
 
 function mostrarFormulario() {
